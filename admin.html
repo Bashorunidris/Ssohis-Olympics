@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — SSOHIS Olympics</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#140a3c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+/* ============ SSOHIS OLYMPICS — design system ============ */
+:root{
+  --ink:#0e0a26;
+  --brand:#140a3c;
+  --brand-2:#2a0f6b;
+  --accent:#00e5a8;
+  --accent-2:#18c8ff;
+  --hot:#ff2d6f;
+  --gold:#ffc83d;
+  --silver:#c9d1dc;
+  --bronze:#d58a52;
+  --bg:#f4f3f8;
+  --card:#ffffff;
+  --line:#e6e3ef;
+  --text:#17132e;
+  --muted:#6c6787;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(20,10,60,.06),0 6px 24px rgba(20,10,60,.06);
+  --head:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+h1,h2,h3,h4{font-family:var(--head);letter-spacing:.2px;line-height:1.05;margin:0 0 .4em;text-transform:uppercase}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.error{color:var(--hot);min-height:1em}
+.hidden,[hidden]{display:none!important}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--ink);color:#fff;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-height:0}
+.ticker::-webkit-scrollbar{display:none}
+.ticker:empty{display:none}
+.tick{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:13px;background:rgba(255,255,255,.04);white-space:nowrap}
+.tick:hover{background:rgba(255,255,255,.1)}
+.tick .sc{font-family:var(--head);font-size:17px;font-weight:800;background:#fff;color:var(--ink);padding:0 8px;border-radius:5px}
+.tick .st{font-size:11px;font-weight:700;color:var(--accent)}
+.tick .st.ft{color:#aaa}
+
+/* ---------- header ---------- */
+.site-header{background:linear-gradient(100deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.header-row{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:24px;color:var(--brand);background:conic-gradient(from 200deg,var(--accent),var(--accent-2),var(--gold),var(--hot),var(--accent))}
+.brand-text{display:flex;flex-direction:column;line-height:.9;font-family:var(--head)}
+.brand-text b{font-size:20px;letter-spacing:1px}
+.brand-text small{font-size:12px;letter-spacing:4px;color:var(--accent)}
+.main-nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.main-nav::-webkit-scrollbar{display:none}
+.main-nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:14px;color:rgba(255,255,255,.82);white-space:nowrap}
+.main-nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.main-nav a.active{color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}
+.header-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.coin-pill{background:rgba(255,200,61,.15);color:var(--gold);border:1px solid rgba(255,200,61,.4);padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+@media (max-width:900px){
+  .header-row{flex-wrap:wrap;height:auto;padding-top:10px;gap:10px}
+  .main-nav{order:3;flex-basis:100%;margin:0 -16px;padding:0 10px 6px}
+  .header-actions{margin-left:auto}
+}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px;transition:transform .08s,filter .15s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:var(--ink)}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-hot{background:var(--hot);color:#fff}
+.btn-dark{background:var(--brand);color:#fff}
+.btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.btn-outline{background:transparent;border:1.5px solid var(--brand);color:var(--brand)}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn-block{width:100%}
+
+/* ---------- layout ---------- */
+.view{min-height:60vh;outline:none}
+.page-head{background:linear-gradient(110deg,var(--brand),var(--brand-2) 60%,#3b1590);color:#fff;padding:34px 0 26px;position:relative;overflow:hidden}
+.page-head::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,168,.35),transparent 70%)}
+.page-head h1{font-size:clamp(34px,6vw,56px);margin:0}
+.page-head p{margin:.3em 0 0;color:rgba(255,255,255,.75)}
+.section{padding:28px 0}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-title h2{font-size:28px;margin:0}
+.section-title a{font-weight:700;color:var(--brand-2);font-size:14px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-pad{padding:18px}
+.card h3{font-size:22px}
+
+/* chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--text)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- hero ---------- */
+.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(24,200,255,.25),transparent 60%),radial-gradient(800px 400px at 0% 120%,rgba(255,45,111,.25),transparent 60%),linear-gradient(120deg,var(--ink),var(--brand) 50%,var(--brand-2));color:#fff;padding:34px 0 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-size:clamp(40px,7vw,78px);margin:.15em 0 .2em}
+.hero p.lead{color:rgba(255,255,255,.78);max-width:520px;margin:0 0 20px}
+.feature-match{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px;backdrop-filter:blur(6px)}
+.fm-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:14px}
+.fm-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
+.fm-team .crest{margin:0 auto 8px;width:64px;height:64px;font-size:22px}
+.fm-team b{font-family:var(--head);font-size:20px;text-transform:uppercase}
+.fm-score{font-family:var(--head);font-size:54px;font-weight:800;line-height:1;letter-spacing:2px}
+.fm-score small{display:block;font-size:13px;letter-spacing:1px;color:var(--accent);font-weight:700}
+.fm-actions{display:flex;gap:10px;margin-top:18px}
+.fm-actions .btn{flex:1}
+
+/* live dot */
+.live-dot{display:inline-flex;align-items:center;gap:6px;color:#fff;background:var(--hot);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:1px}
+.live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* crest */
+.crest{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:800;color:#fff;font-size:14px;flex:0 0 auto;background:var(--brand-2);overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.crest img{width:100%;height:100%;object-fit:cover}
+.crest.sm{width:26px;height:26px;font-size:8.5px;letter-spacing:-.2px}
+.crest.lg{width:84px;height:84px;font-size:28px}
+
+/* ---------- match rows ---------- */
+.date-head{font-family:var(--head);font-size:18px;text-transform:uppercase;padding:14px 18px;background:#faf9fd;border-bottom:1px solid var(--line);color:var(--brand)}
+.match-row{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);transition:background .12s}
+.match-row:hover{background:#faf9fd}
+.match-row:last-child{border-bottom:0}
+.mr-team{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0}
+.mr-team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-team.home{justify-content:flex-end;text-align:right}
+.mr-mid{min-width:76px;text-align:center}
+.mr-score{font-family:var(--head);font-weight:800;font-size:20px;background:var(--brand);color:#fff;border-radius:7px;padding:3px 10px;display:inline-block;letter-spacing:1px}
+.mr-score.live{background:var(--hot)}
+.mr-time{font-weight:700;border:1.5px solid var(--line);border-radius:7px;padding:3px 10px;display:inline-block;font-size:14px}
+.mr-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.sport-tag{font-size:11px;font-weight:700;background:#efedf7;color:var(--brand-2);padding:2px 8px;border-radius:999px}
+@media (max-width:640px){
+  .match-row{grid-template-columns:1fr auto 1fr;padding:12px}
+  .mr-meta{grid-column:1/-1;justify-content:center}
+  .mr-team{font-size:14px;gap:6px}
+}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);text-align:center;padding:10px 8px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+.tbl td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl tr:hover td{background:#faf9fd}
+.tbl .pos{font-weight:800;width:36px}
+.tbl .pts{font-weight:800;font-size:15px}
+.tbl .teamcell{display:flex;align-items:center;gap:10px;font-weight:600}
+.tbl tr.leader td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.form{display:inline-flex;gap:3px}
+.form i{width:20px;height:20px;border-radius:50%;font-style:normal;font-size:10px;font-weight:800;color:#fff;display:grid;place-items:center}
+.form .W{background:#13b26b}.form .D{background:#9a98a8}.form .L{background:var(--hot)}
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:12px;color:var(--ink)}
+.medal.g{background:var(--gold)}.medal.s{background:var(--silver)}.medal.b{background:var(--bronze)}
+
+/* ---------- stats leaders ---------- */
+.leader-card .top{display:flex;gap:14px;align-items:center;padding:18px;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff}
+.leader-card .top .big{font-family:var(--head);font-size:46px;font-weight:800;margin-left:auto;line-height:1}
+.leader-card .top .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700}
+.leader-card .top b{font-family:var(--head);font-size:22px;text-transform:uppercase;display:block}
+.leader-list{list-style:none;margin:0;padding:0}
+.leader-list li{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.leader-list li:last-child{border:0}
+.leader-list .n{width:18px;color:var(--muted);font-weight:700}
+.leader-list .v{margin-left:auto;font-weight:800}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#ddd;flex:0 0 auto;display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.lg{width:58px;height:58px;font-size:20px}
+
+/* ---------- match centre ---------- */
+.mc-head{background:radial-gradient(800px 300px at 50% -40%,rgba(0,229,168,.25),transparent 70%),linear-gradient(120deg,var(--ink),var(--brand) 55%,var(--brand-2));color:#fff;padding:26px 0 30px}
+.mc-meta{text-align:center;font-size:13px;color:rgba(255,255,255,.7);margin-bottom:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.mc-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+.mc-team{text-align:center}
+.mc-team .crest{margin:0 auto 10px}
+.mc-team b{font-family:var(--head);font-size:clamp(20px,3.6vw,30px);text-transform:uppercase;display:block}
+.mc-score{font-family:var(--head);font-size:clamp(54px,10vw,92px);font-weight:800;line-height:1;letter-spacing:4px;text-align:center}
+.mc-status{text-align:center;font-weight:700;color:var(--accent);font-size:15px;margin-top:4px}
+.mc-scorers{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:760px;margin:16px auto 0;font-size:13px;color:rgba(255,255,255,.8)}
+.mc-scorers div:first-child{text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tab{background:none;border:0;padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:var(--brand);border-color:var(--accent)}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.timeline .min{text-align:center;font-weight:800;color:var(--brand-2)}
+.timeline .h{text-align:right;padding-right:10px}
+.timeline .a{padding-left:10px}
+.stat-bar{margin:14px 0}
+.stat-bar .lab{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px}
+.stat-bar .lab span:nth-child(2){color:var(--muted);font-weight:600;font-size:13px}
+.stat-bar .bars{display:flex;gap:4px;height:8px}
+.stat-bar .bars i{display:block;border-radius:4px;background:var(--brand)}
+.stat-bar .bars i+i{background:var(--accent)}
+.lineup{list-style:none;margin:0;padding:0}
+.lineup li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;font-size:14px}
+.lineup .num{width:26px;font-weight:800;color:var(--brand-2)}
+
+/* video player */
+.player{position:relative;background:#000;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;color:#fff}
+.player video{width:100%;height:100%;object-fit:contain;background:#000}
+.player .overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(42,15,107,.75),rgba(14,10,38,.95))}
+.player .overlay h3{font-size:26px}
+.player .badge{position:absolute;top:12px;left:12px;z-index:2}
+.player .viewers{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;z-index:2}
+
+/* motm */
+.motm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.motm-card{border:1.5px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#fff;position:relative}
+.motm-card .avatar{margin:0 auto 8px}
+.motm-card b{display:block;font-size:14px}
+.motm-card .pct{font-family:var(--head);font-size:24px;font-weight:800;color:var(--brand-2)}
+.motm-card .meter{height:5px;background:#eee;border-radius:3px;margin:6px 0 10px;overflow:hidden}
+.motm-card .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.motm-card.winner{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,61,.25)}
+
+/* banners */
+.ad-slot{position:relative;border-radius:var(--radius);overflow:hidden;background:#000;box-shadow:var(--shadow)}
+.ad-slot img{width:100%;aspect-ratio:3/1;object-fit:cover}
+.ad-slot .ad-tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:4px}
+.ad-slot .ad-name{position:absolute;bottom:0;left:0;right:0;padding:18px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700}
+.ad-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.ad-dots i{width:7px;height:7px;border-radius:50%;background:#cfcbe0}
+.ad-dots i.on{background:var(--brand-2)}
+.ad-empty{border:2px dashed #cfc9e6;border-radius:var(--radius);padding:22px;text-align:center;background:#fff}
+
+/* highlights */
+.hl-card{cursor:pointer}
+.hl-thumb{position:relative;aspect-ratio:16/9;background:#111 center/cover}
+.hl-thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(0,229,168,.92);color:var(--ink);display:grid;place-items:center;font-size:18px;padding-left:3px}
+.hl-body{padding:12px 14px}
+.hl-body b{display:block;font-size:15px}
+
+/* team cards */
+.team-card{display:flex;align-items:center;gap:14px;padding:18px;position:relative;overflow:hidden}
+.team-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--tc,var(--brand-2))}
+.team-card b{font-family:var(--head);font-size:22px;text-transform:uppercase;display:block}
+
+/* forms */
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(42,15,107,.12)}
+.price-tag{font-family:var(--head);font-size:44px;font-weight:800;color:var(--brand)}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}
+.pack{border:2px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;background:#fff}
+.pack.on{border-color:var(--accent);background:#effdf8}
+.pack b{font-family:var(--head);font-size:26px;display:block}
+.pack small{color:var(--muted);font-weight:600}
+.wallet-hero{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;border-radius:var(--radius);padding:24px}
+.wallet-hero .bal{font-family:var(--head);font-size:56px;font-weight:800;line-height:1;color:var(--gold)}
+
+/* modal */
+.modal{border:0;padding:0;border-radius:18px;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal::backdrop{background:rgba(14,10,38,.6);backdrop-filter:blur(3px)}
+.modal-card{padding:26px;position:relative}
+.modal-x{position:absolute;top:10px;right:12px;background:none;border:0;font-size:28px;color:var(--muted);line-height:1}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:14px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:100;transition:.25s;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--hot)}
+
+/* footer */
+.site-footer{background:var(--ink);color:#fff;margin-top:40px;padding:36px 0 18px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}
+@media (max-width:700px){.footer-grid{grid-template-columns:1fr}}
+.site-footer h4{font-size:16px;color:var(--accent)}
+.site-footer a:not(.brand){display:block;color:rgba(255,255,255,.7);font-size:14px;padding:3px 0}
+.site-footer a:hover{color:#fff}
+.site-footer .muted{color:rgba(255,255,255,.55)}
+.brand-foot{margin-bottom:10px}
+.foot-base{border-top:1px solid rgba(255,255,255,.1);margin-top:24px;padding-top:14px;font-size:13px}
+
+.empty{padding:34px 18px;text-align:center;color:var(--muted)}
+.skel{background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;height:16px}
+@keyframes sk{to{background-position:-200% 0}}
+
+@media (max-width:480px){
+  .mc-scorers{gap:16px}
+  .fm-score{font-size:42px}
+  .feature-match{padding:16px}
+  .page-head{padding:26px 0 20px}
+  .section{padding:20px 0}
+  .modal-card{padding:22px 18px}
+  .header-actions .btn{padding:6px 10px}
+  .packs{grid-template-columns:repeat(2,1fr)}
+  .motm-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+.pay-bar{background:#fff3c4;color:#5c3d00;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-size:14px;font-weight:600;position:sticky;top:0;z-index:45}
+.pay-bar[hidden]{display:none}
+
+/* ---------- admin ---------- */
+/* Admin dashboard */
+body.admin{background:#f1f0f6}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(120deg,var(--ink),var(--brand) 55%,var(--brand-2))}
+.login-card{width:100%;max-width:400px}
+.admin-shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;max-width:100vw}
+.side{background:var(--ink);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:16px 12px}
+.side-brand{padding:4px 6px 18px}
+.side nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+.side nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:9px;font-weight:600;font-size:14px;color:rgba(255,255,255,.75)}
+.side nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.side nav button.on{background:var(--accent);color:var(--ink)}
+.side-foot{display:flex;flex-direction:column;gap:8px;padding:12px 6px 0;border-top:1px solid rgba(255,255,255,.1)}
+.side-foot a{color:var(--accent)}
+.admin-main{padding:22px;min-width:0}
+@media (max-width:860px){
+  .admin-shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;top:0;height:auto;z-index:30;padding:10px}
+  .side-brand{display:none}
+  .side-foot{align-items:center;gap:12px}
+  .side nav{flex-direction:row;overflow-x:auto}
+  .side nav button{white-space:nowrap}
+  .side-foot{flex-direction:row;border:0;padding:6px 0 0;justify-content:flex-end}
+  .admin-main{padding:14px}
+}
+.onair{background:var(--hot);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.onair .live-dot{background:#fff;color:var(--hot)}
+.onair .live-dot::before{background:var(--hot)}
+.onair .btn{margin-left:auto}
+.ptitle{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ptitle h1{font-size:34px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.kpi span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.kpi b{display:block;font-family:var(--head);font-size:34px;line-height:1.1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>.field{flex:1;min-width:140px}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.alist li:last-child{border:0}
+.alist .grow{flex:1;min-width:160px}
+.alist .acts{display:flex;gap:6px;flex-wrap:wrap}
+.status{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+.status.live{background:var(--hot);color:#fff}.status.ft{background:#e8e6f0;color:#555}.status.scheduled{background:#e6f7ff;color:#0369a1}
+.status.successful,.status.active{background:#dcfce7;color:#166534}.status.pending{background:#fef9c3;color:#854d0e}.status.expired,.status.mismatch,.status.paused{background:#fee2e2;color:#991b1b}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;text-align:center;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;border-radius:14px;padding:18px}
+.scoreboard .sc{font-family:var(--head);font-size:64px;font-weight:800;line-height:1}
+.scoreboard .tn{font-family:var(--head);font-size:22px;text-transform:uppercase}
+.sbtns{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.sbtns .btn{min-width:44px}
+.periods{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.stat-edit{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.stat-edit label{text-align:center;font-weight:600;font-size:13px}
+.num-ctl{display:flex;align-items:center;gap:4px}
+.num-ctl input{width:56px;text-align:center;padding:6px;border:1.5px solid var(--line);border-radius:8px}
+.num-ctl button{width:30px;height:30px;border-radius:8px;border:0;background:#efedf7;font-weight:800}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;padding:4px 0}
+.studio{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media (max-width:1000px){.studio{grid-template-columns:minmax(0,1fr)}}
+.studio .player video{transform:none}
+.studio .player video.mirror{transform:scaleX(-1)}
+.rec{color:var(--hot);font-weight:800}
+.progress{height:8px;border-radius:4px;background:#eee;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.thumb{width:72px;height:40px;border-radius:6px;object-fit:cover;background:#ddd}
+.swatch{width:18px;height:18px;border-radius:50%;display:inline-block;vertical-align:middle}
+details.card summary{cursor:pointer;padding:14px 18px;font-weight:700}
+details.card[open] summary{border-bottom:1px solid var(--line)}
+
+@media (max-width:480px){
+  .scoreboard{padding:14px 8px;gap:6px}
+  .scoreboard .sc{font-size:44px}
+  .scoreboard .tn{font-size:17px}
+  .ptitle h1{font-size:26px}
+  .alist li{padding:10px 12px}
+  .stat-edit .num-ctl input{width:44px}
+}
+
+.fb-status{background:#fff7e0;border:1px solid #ffd37a;color:#7a4b00;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fb-status[hidden]{display:none}
+
+  </style>
+</head>
+<body class="admin">
+
+  <!-- Login -->
+  <section id="loginView" class="login-wrap">
+    <form class="card card-pad login-card" id="loginForm">
+      <div class="brand" style="margin-bottom:14px"><span class="brand-mark">S</span><span class="brand-text" style="color:var(--brand)"><b>SSOHIS</b><small>ADMIN</small></span></div>
+      <h2>Control room</h2>
+      <p class="muted small">Admins only.</p>
+      <label class="field"><span>Email</span><input id="lgEmail" type="email" required autocomplete="email" /></label>
+      <label class="field"><span>Password</span><input id="lgPass" type="password" required autocomplete="current-password" /></label>
+      <button class="btn btn-primary btn-block">Sign in</button>
+      <p class="error small" id="lgErr"></p>
+      
+      <a class="small" href="index.html">← Back to site</a>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="adminApp" class="admin-shell" hidden>
+    <aside class="side">
+      <div class="brand side-brand"><span class="brand-mark">S</span><span class="brand-text"><b>SSOHIS</b><small>ADMIN</small></span></div>
+      <nav id="sideNav">
+        <button data-tab="dashboard">📊 Dashboard</button>
+        <button data-tab="matches">🗓️ Matches & scores</button>
+        <button data-tab="studio">🎥 Live studio</button>
+        <button data-tab="teams">🛡️ Teams</button>
+        <button data-tab="players">👤 Players</button>
+        <button data-tab="medals">🏅 Medals & finals</button>
+        <button data-tab="highlights">🎬 Highlights</button>
+        <button data-tab="banners">📣 Banners</button>
+        <button data-tab="money">💳 Payments</button>
+        <button data-tab="users">🪙 Users & coins</button>
+      </nav>
+      <div class="side-foot">
+        <a href="index.html" target="_blank" class="small">Open public site ↗</a>
+        <button class="btn btn-sm btn-ghost" id="logoutBtn">Sign out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <div class="onair" id="onAir" hidden>
+        <span class="live-dot">ON AIR</span> <b id="onAirMatch"></b> · <span id="onAirViewers">0</span> watching
+        <button class="btn btn-sm btn-light" data-goto="studio">Studio</button>
+      </div>
+      <div id="fbStatus" class="fb-status" hidden></div>
+      <div id="panel"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+// ============================================================
+//  SSOHIS OLYMPICS — CONFIG  ← EDIT THIS SECTION ONLY
+//  1) Firebase web config  2) Cloudinary cloud name + UNSIGNED preset
+//  3) Flutterwave PUBLIC key  4) Admin emails  5) Prices
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCtpz-FFCOauD2IJEa80N9wcjF8PqrHmKk",
+  authDomain: "ssohis.firebaseapp.com",
+  projectId: "ssohis",
+  storageBucket: "ssohis.firebasestorage.app",
+  messagingSenderId: "168921868950",
+  appId: "1:168921868950:web:d37b88bbbfbeb68414b0b7",
+  measurementId: "G-XMSCXBZEV9"
+};
+
+const CLOUDINARY = {
+  cloudName: "jlpnkcz7",
+  uploadPreset: "ssohis_unsigned" // create an UNSIGNED upload preset in Cloudinary
+};
+
+// Flutterwave PUBLIC key only (starts with FLWPUBK). Never paste the SECRET key here.
+const FLW_PUBLIC_KEY = "FLWPUBK-5000677a0e4e7d4c4759f83d112397b0-X";
+
+// Who can open #/admin. Add the same emails in firestore.rules → isAdmin()
+const ADMIN_EMAILS = ["bashorunidris01@gmail.com"];
+
+// admin.html login (hardcoded)
+const ADMIN_LOGIN = {
+  email: "bashorunidris01@gmail.com",
+  password: "nurohsab1999"
+};
+
+const PRICES = {
+  nairaPerCoinPack: 100,     // ₦100 ...
+  coinsPerPack: 200,         // ... = 200 coins
+  matchStreamCoins: 50,      // each live match costs 50 coins
+  motmVoteCoins: 10,         // each MOTM vote costs 10 coins
+  bannerNaira: 1000,         // brand banner price
+  bannerDays: 3,             // ... for 3 days
+  registrationNaira: 5000    // team registration fee (change as needed)
+};
+
+// WebRTC servers. STUN alone fails on many Nigerian mobile networks —
+// add a TURN server (e.g. metered.ca free tier) for reliable viewing.
+const ICE_SERVERS = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" }
+  // ,{ urls: "turn:YOUR_TURN_HOST:3478", username: "USER", credential: "PASS" }
+];
+
+const SPORTS = {
+  football:   { label: "Football",   icon: "⚽", table: "points" },
+  basketball: { label: "Basketball", icon: "🏀", table: "wins" },
+  volleyball: { label: "Volleyball", icon: "🏐", table: "wins" },
+  athletics:  { label: "Athletics",  icon: "🏃", table: "medals" },
+  indoor:     { label: "Indoor Games", icon: "♟️", table: "wins" }
+};
+
+/* ======================= firebase + payments ======================= */
+const { fs, authApi, toast, matchMinute, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db } = await (async () => {
+// Firebase init + shared helpers (used by both the public site and admin)
+const NO_CONFIG = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_");
+
+// Firebase SDK loads once real keys are in the CONFIG section.
+let app, auth, db;
+const fs = {}, authApi = {};
+if (!NO_CONFIG) {
+  const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [A, AU, F] = await Promise.all([
+    import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")
+  ]);
+  app = A.initializeApp(firebaseConfig);
+  auth = AU.getAuth(app);
+  db = F.getFirestore(app);
+  Object.assign(fs, F);
+  Object.assign(authApi, AU);
+}
+
+
+const isAdminEmail = (u) => !!u?.email && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(u.email.toLowerCase());
+
+/* ---------------- small utils ---------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const toDate = (v) => (!v ? null : v.toDate ? v.toDate() : v instanceof Date ? v : new Date(v));
+const TZ = "Africa/Lagos";
+const fmtTime = (v) => toDate(v)?.toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit", timeZone: TZ }) ?? "";
+const fmtDay = (v) => toDate(v)?.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: TZ }) ?? "";
+const fmtShort = (v) => toDate(v)?.toLocaleDateString("en-NG", { day: "numeric", month: "short", timeZone: TZ }) ?? "";
+const dayKey = (v) => toDate(v)?.toLocaleDateString("en-CA", { timeZone: TZ }) ?? "";
+const naira = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+const initials = (name = "") => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+function toast(msg, isErr = false) {
+  const t = document.getElementById("toast");
+  if (!t) return alert(msg);
+  t.textContent = msg;
+  t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => (t.className = "toast"), 3800);
+}
+
+/** Live match clock. period: 1H | HT | 2H | ET | FT ; clockBase = minutes at clockStartedAt */
+function matchMinute(m) {
+  if (!m || m.status !== "live") return "";
+  if (m.period === "HT") return "HT";
+  if (!m.clockRunning || !m.clockStartedAt) return (m.clockBase ?? 0) + "'";
+  const started = toDate(m.clockStartedAt).getTime();
+  const min = (m.clockBase ?? 0) + Math.floor((Date.now() - started) / 60000) + 1;
+  return min + "'";
+}
+
+/* ---------------- Cloudinary ---------------- */
+/** Unsigned upload. type: "image" | "video" | "auto". Returns the secure_url and public_id. */
+async function uploadToCloudinary(file, { type = "auto", folder = "ssohis", onProgress } = {}) {
+  if (CLOUDINARY.cloudName.startsWith("YOUR_")) throw new Error("Add your Cloudinary cloud name in js/config.js");
+  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/${type}/upload`;
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", CLOUDINARY.uploadPreset);
+  form.append("folder", folder);
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      const body = JSON.parse(xhr.responseText || "{}");
+      xhr.status < 300 ? resolve(body) : reject(new Error(body.error?.message || "Upload failed"));
+    };
+    xhr.onerror = () => reject(new Error("Network error during upload"));
+    xhr.send(form);
+  });
+}
+
+/** Cloudinary delivery transform helper, e.g. cld(url, "w_400,h_400,c_fill") */
+function cld(url, t) {
+  if (!url || !url.includes("/upload/")) return url;
+  return url.replace("/upload/", `/upload/${t}/`);
+}
+/** Poster image for a Cloudinary video */
+const videoPoster = (url) => url ? cld(url, "so_2,w_640,h_360,c_fill").replace(/\.(mp4|webm|mov|mkv)$/i, ".jpg") : "";
+
+/* ---------------- Flutterwave (client-side inline checkout) ----------------
+   Bank transfer / USSD often means leaving the browser for a bank app. To survive that:
+   • the payment is saved on this device BEFORE checkout opens (localStorage)
+   • the screen is kept awake and the tab warns before closing while checkout is open
+   • Flutterwave sends the browser back here (redirect_url) when payment completes,
+     even if the page reloaded while the person was in their bank app
+   • if checkout was closed early, a "Resume payment" bar lets them finish with the same reference */
+const PENDING_KEY = "ssohis_pending_pay";
+const loadPending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); } catch { return null; } };
+const savePending = (p) => { try { p ? localStorage.setItem(PENDING_KEY, JSON.stringify(p)) : localStorage.removeItem(PENDING_KEY); } catch {} };
+function getPendingPayment(user) {
+  const p = loadPending();
+  if (!p) return null;
+  if (Date.now() - p.at > 2 * 864e5) { savePending(null); return null; }
+  return !user || p.uid === user.uid ? p : null;
+}
+const forgetPendingPayment = () => savePending(null);
+
+let wake = null, guarding = false;
+const keepAwake = () => navigator.wakeLock?.request("screen").then((w) => (wake = w)).catch(() => {});
+function guardOn() { guarding = true; keepAwake(); }
+function guardOff() { guarding = false; wake?.release?.().catch?.(() => {}); wake = null; }
+window.addEventListener("beforeunload", (e) => { if (guarding) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (guarding && document.visibilityState === "visible" && !wake) keepAwake(); });
+
+function buildPayment(purpose, data) {
+  let amount, coins = 0, meta = {};
+  if (purpose === "coins") {
+    const packs = Math.floor(+data.packs);
+    if (!(packs >= 1 && packs <= 500)) throw new Error("Choose between 1 and 500 packs.");
+    amount = packs * PRICES.nairaPerCoinPack; coins = packs * PRICES.coinsPerPack;
+  } else if (purpose === "banner") {
+    if (!data.brand || !data.imageUrl) throw new Error("Brand name and image are required.");
+    amount = PRICES.bannerNaira; meta = { brand: String(data.brand).slice(0, 60), link: String(data.link || "").slice(0, 300), imageUrl: data.imageUrl };
+  } else if (purpose === "donation") {
+    amount = Math.floor(+data.amount);
+    if (!(amount >= 100)) throw new Error("Minimum donation is ₦100.");
+    meta = { note: String(data.note || "").slice(0, 140) };
+  } else if (purpose === "registration") {
+    amount = PRICES.registrationNaira;
+    meta = { teamName: String(data.teamName || "").slice(0, 60), captain: String(data.captain || "").slice(0, 60), phone: String(data.phone || "").slice(0, 20), sport: data.sport };
+  } else throw new Error("Unknown payment type.");
+  return { amount, coins, meta };
+}
+
+/** Save the paid record to Firestore (payment doc + coins / banner). Safe to call twice. */
+async function fulfil(p, transactionId, user) {
+  const { doc, getDoc, writeBatch, serverTimestamp, increment, Timestamp } = fs;
+  const id = String(transactionId);
+  if (!/^\d{4,20}$/.test(id)) throw new Error("Invalid transaction ID from Flutterwave.");
+  const b = writeBatch(db);
+  b.set(doc(db, "payments", id), {
+    uid: user.uid, email: user.email || "", name: user.displayName || "", purpose: p.purpose, amount: p.amount, coins: p.coins, meta: p.meta,
+    txRef: p.txRef, status: "successful", verified: false, createdAt: serverTimestamp()
+  });
+  if (p.purpose === "coins") b.update(doc(db, "users", user.uid), { coins: increment(p.coins), lastOp: "pay:" + id });
+  if (p.purpose === "banner") {
+    const now = Date.now();
+    b.set(doc(db, "banners", id), { ...p.meta, uid: user.uid, active: true, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + PRICES.bannerDays * 864e5), createdAt: serverTimestamp() });
+  }
+  try { await b.commit(); }
+  catch (e) {
+    const existing = await getDoc(doc(db, "payments", id)).catch(() => null);
+    if (!(existing?.exists() && existing.data().uid === user.uid)) {
+      console.error(e);
+      throw new Error(`Payment received (Flutterwave ID ${id}) but saving failed. Screenshot this and contact the organisers.`);
+    }
+  }
+  savePending(null);
+  return { id, purpose: p.purpose, coins: p.coins, amount: p.amount };
+}
+
+function launch(p, user, title, description) {
+  if (typeof window.FlutterwaveCheckout !== "function") return Promise.reject(new Error("Payment library failed to load. Check your connection and refresh."));
+  const returnUrl = location.origin + location.pathname + "?flw_return=1";
+  return new Promise((resolve, reject) => {
+    let done = false;
+    guardOn();
+    const modal = window.FlutterwaveCheckout({
+      public_key: FLW_PUBLIC_KEY,
+      tx_ref: p.txRef,
+      amount: p.amount,
+      currency: "NGN",
+      payment_options: "card,banktransfer,ussd,account",
+      redirect_url: returnUrl,
+      customer: { email: user.email, name: user.displayName || user.email },
+      customizations: { title: title || "SSOHIS Olympics", description: description || "", logo: "" },
+      meta: { purpose: p.purpose, uid: user.uid },
+      callback: async (resp) => {
+        done = true; guardOff();
+        try { modal?.close?.(); } catch {}
+        const ok = ["successful", "completed"].includes(resp?.status) && String(resp?.tx_ref) === p.txRef;
+        if (!ok) return reject(Object.assign(new Error("Payment was not completed. If money left your account, tap Resume payment."), { pending: true }));
+        try { resolve(await fulfil(p, resp.transaction_id, user)); } catch (e) { reject(e); }
+      },
+      onclose: () => {
+        guardOff();
+        if (!done) reject(Object.assign(new Error("Payment window closed. If you already sent the money, tap “Resume payment” on the yellow bar."), { pending: true }));
+      }
+    });
+  });
+}
+
+/** Start a payment. purpose: "coins" | "banner" | "donation" | "registration" */
+async function pay({ purpose, data = {}, user, title, description }) {
+  if (NO_CONFIG) throw new Error("Add your Firebase config first.");
+  if (!user) throw new Error("Please sign in first.");
+  if (!FLW_PUBLIC_KEY || FLW_PUBLIC_KEY.includes("xxxx")) throw new Error("Payments aren't set up yet (Flutterwave key missing).");
+  const old = getPendingPayment(user);
+  if (old && !confirm(`You have an unfinished ${naira(old.amount)} payment. Start a new one anyway?`)) throw Object.assign(new Error("Finish or cancel the unfinished payment first."), { pending: true });
+  const { amount, coins, meta } = buildPayment(purpose, data);
+  const p = { txRef: "SSO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), purpose, amount, coins, meta, uid: user.uid, title, description, route: location.hash || "#/", at: Date.now() };
+  savePending(p);
+  return launch(p, user, title, description);
+}
+
+/** Re-open checkout for an unfinished payment, with the same reference. */
+function resumePayment(user) {
+  const p = getPendingPayment(user);
+  if (!p) return Promise.reject(new Error("No unfinished payment."));
+  return launch(p, user, p.title, p.description);
+}
+
+/** Called once the user is known: finishes a payment Flutterwave redirected back with. */
+async function completeReturnedPayment(user) {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("flw_return") || !user) return null;
+  const status = q.get("status"), txRef = q.get("tx_ref"), tid = q.get("transaction_id");
+  const p = loadPending();
+  history.replaceState(null, "", location.pathname + (p?.route || "#/wallet"));
+  if (!["successful", "completed"].includes(status) || !tid) return { cancelled: true };
+  if (!p || p.txRef !== txRef || p.uid !== user.uid) return { unknown: true, tid };
+  return fulfil(p, tid, user);
+}
+
+/** Spend 50 coins to unlock a match stream (free if the match is marked free). */
+async function unlockStream(user, match, balance) {
+  const { doc, writeBatch, serverTimestamp, increment } = fs;
+  const price = match.streamFree ? 0 : PRICES.matchStreamCoins;
+  if (balance < price) throw new Error(`You need ${price} coins to watch. Please buy coins.`);
+  const b = writeBatch(db);
+  b.set(doc(db, "unlocks", `${user.uid}_${match.id}`), { uid: user.uid, matchId: match.id, price, at: serverTimestamp() });
+  if (price) b.update(doc(db, "users", user.uid), { coins: increment(-price), lastOp: "unlock:" + match.id });
+  await b.commit();
+  return balance - price;
+}
+
+/** Paid Man of the Match vote. */
+async function voteMotm(user, match, playerId, n, balance) {
+  const { doc, collection, writeBatch, serverTimestamp, increment } = fs;
+  const cost = n * PRICES.motmVoteCoins;
+  if (!match.motmOpen) throw new Error("Voting is closed for this match.");
+  if (balance < cost) throw new Error(`You need ${cost} coins for ${n} vote(s). Please buy coins.`);
+  const vref = doc(collection(db, "votes"));
+  const b = writeBatch(db);
+  b.set(vref, { uid: user.uid, matchId: match.id, playerId, n, at: serverTimestamp() });
+  b.update(doc(db, "users", user.uid), { coins: increment(-cost), lastOp: `vote:${match.id}:${playerId}:${n}:${vref.id}` });
+  b.update(doc(db, "matches", match.id), { [`motmVotes.${playerId}`]: increment(n) });
+  await b.commit();
+  return balance - cost;
+}
+
+return { fs, authApi, toast, matchMinute, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db };
+})();
+
+/* ======================= stats ======================= */
+const { standings, medalTable, leaders, motmWinner, teamTotals, STAT_LABELS, SPORT_STATS } = await (async () => {
+// Pure computations: standings, leaders, medal table. Everything derives from match events,
+// so admins only ever enter what happened — tables and stats update automatically.
+
+function standings(matches, teams, sport) {
+  const kind = SPORTS[sport]?.table || "wins";
+  const rows = {};
+  const row = (id) => (rows[id] ??= { teamId: id, P: 0, W: 0, D: 0, L: 0, F: 0, A: 0, Pts: 0, form: [] });
+  matches
+    .filter((m) => m.sport === sport && m.status === "ft" && m.homeId && m.awayId)
+    .sort((a, b) => toDate(a.kickoff) - toDate(b.kickoff))
+    .forEach((m) => {
+      const h = row(m.homeId), a = row(m.awayId);
+      const hs = +m.homeScore || 0, as = +m.awayScore || 0;
+      h.P++; a.P++; h.F += hs; h.A += as; a.F += as; a.A += hs;
+      if (hs > as) { h.W++; a.L++; h.form.push("W"); a.form.push("L"); }
+      else if (hs < as) { a.W++; h.L++; a.form.push("W"); h.form.push("L"); }
+      else { h.D++; a.D++; h.form.push("D"); a.form.push("D"); }
+    });
+  // teams that are registered for this sport but haven't played still appear
+  teams.filter((t) => !t.sports || t.sports.includes(sport)).forEach((t) => row(t.id));
+  return Object.values(rows)
+    .map((r) => ({ ...r, GD: r.F - r.A, Pts: kind === "points" ? r.W * 3 + r.D : r.W * 2 + r.D, form: r.form.slice(-5) }))
+    .sort((x, y) => y.Pts - x.Pts || y.GD - x.GD || y.F - x.F || x.teamId.localeCompare(y.teamId));
+}
+
+function medalTable(events, teams) {
+  const rows = {};
+  const row = (id) => (rows[id] ??= { teamId: id, g: 0, s: 0, b: 0 });
+  teams.forEach((t) => row(t.id));
+  events.forEach((e) => {
+    if (e.gold) row(e.gold).g++;
+    if (e.silver) row(e.silver).s++;
+    if (e.bronze) row(e.bronze).b++;
+  });
+  return Object.values(rows)
+    .map((r) => ({ ...r, total: r.g + r.s + r.b }))
+    .sort((a, b) => b.g - a.g || b.s - a.s || b.b - a.b || b.total - a.total);
+}
+
+/** Player leaders for a sport. Returns { goals, assists, yellow, red, points, motm } arrays of {playerId, v}. */
+function leaders(matches, sport) {
+  const tally = { goals: {}, assists: {}, yellow: {}, red: {}, points: {}, motm: {}, cleanSheets: {} };
+  const add = (k, id, n = 1) => id && (tally[k][id] = (tally[k][id] || 0) + n);
+  matches.filter((m) => m.sport === sport && (m.status === "ft" || m.status === "live")).forEach((m) => {
+    (m.events || []).forEach((e) => {
+      if (e.type === "goal") { add("goals", e.player); add("assists", e.assist); }
+      if (e.type === "yellow") add("yellow", e.player);
+      if (e.type === "red") add("red", e.player);
+      if (e.type === "score") add("points", e.player, +e.value || 1);
+    });
+    if (m.status === "ft") {
+      const w = motmWinner(m);
+      if (w) add("motm", w);
+    }
+  });
+  const sorted = (o) => Object.entries(o).map(([playerId, v]) => ({ playerId, v })).sort((a, b) => b.v - a.v);
+  return Object.fromEntries(Object.entries(tally).map(([k, o]) => [k, sorted(o)]));
+}
+
+function motmWinner(m) {
+  if (m.motmWinner) return m.motmWinner; // admin can lock a winner
+  const v = m.motmVotes || {};
+  const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0];
+  return top && top[1] > 0 ? top[0] : null;
+}
+
+function teamTotals(matches, teamId) {
+  let w = 0, d = 0, l = 0, played = 0;
+  matches.filter((m) => m.status === "ft" && (m.homeId === teamId || m.awayId === teamId)).forEach((m) => {
+    played++;
+    const mine = m.homeId === teamId ? +m.homeScore : +m.awayScore;
+    const theirs = m.homeId === teamId ? +m.awayScore : +m.homeScore;
+    mine > theirs ? w++ : mine < theirs ? l++ : d++;
+  });
+  return { played, w, d, l };
+}
+
+const STAT_LABELS = {
+  possession: "Possession %", shots: "Shots", shotsOnTarget: "Shots on target", corners: "Corners",
+  fouls: "Fouls", offsides: "Offsides", yellowCards: "Yellow cards", redCards: "Red cards",
+  rebounds: "Rebounds", assists: "Assists", steals: "Steals", blocks: "Blocks", turnovers: "Turnovers",
+  aces: "Aces", errors: "Errors"
+};
+const SPORT_STATS = {
+  football: ["possession", "shots", "shotsOnTarget", "corners", "fouls", "offsides", "yellowCards", "redCards"],
+  basketball: ["rebounds", "assists", "steals", "blocks", "turnovers", "fouls"],
+  volleyball: ["aces", "blocks", "errors"],
+  indoor: [],
+  athletics: []
+};
+
+return { standings, medalTable, leaders, motmWinner, teamTotals, STAT_LABELS, SPORT_STATS };
+})();
+
+/* ======================= live streaming (WebRTC) ======================= */
+const { watchLive, startBroadcast, QUALITY } = await (async () => {
+// Browser-camera live streaming over WebRTC, with Firestore as the signalling channel.
+//
+// How it works:
+//   Admin (broadcaster) ── one peer connection per viewer ──> each viewer
+//   live/{matchId}                     { active, session, viewers }
+//   live/{matchId}/viewers/{uid}       { offer, answer, session }
+//   live/{matchId}/viewers/{uid}/vCands , bCands   (ICE candidates)
+//
+// The admin's phone/laptop uploads one copy of the video per viewer, so the number of
+// viewers depends on the admin's upload speed (≈ upload Mbps ÷ bitrate). See README.
+const { doc, collection, setDoc, updateDoc, deleteDoc, getDocs, addDoc, onSnapshot, serverTimestamp } = fs;
+
+const cleanCand = ({ candidate, sdpMid, sdpMLineIndex, usernameFragment }) => ({ candidate, sdpMid, sdpMLineIndex, usernameFragment });
+const sid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+
+/* =========================== VIEWER =========================== */
+function watchLive({ matchId, user, videoEl, onState = () => {} }) {
+  const liveRef = doc(db, "live", matchId);
+  const vRef = doc(db, "live", matchId, "viewers", user.uid);
+  let pc = null, session = null, subs = [], retryT = null, stopped = false;
+
+  const teardown = () => {
+    subs.forEach((u) => u()); subs = [];
+    clearTimeout(retryT);
+    if (pc) { pc.ontrack = pc.onicecandidate = pc.onconnectionstatechange = null; pc.close(); pc = null; }
+  };
+
+  async function clearSub(name) {
+    const s = await getDocs(collection(vRef, name)).catch(() => null);
+    await Promise.all((s?.docs || []).map((d) => deleteDoc(d.ref).catch(() => {})));
+  }
+
+  async function connect() {
+    teardown();
+    if (stopped) return;
+    onState("connecting");
+    await Promise.all([clearSub("vCands"), clearSub("bCands")]);
+    const mySession = session;
+    pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    pc.addTransceiver("video", { direction: "recvonly" });
+    pc.addTransceiver("audio", { direction: "recvonly" });
+    const ms = new MediaStream();
+    pc.ontrack = (e) => {
+      (e.streams[0]?.getTracks() || [e.track]).forEach((t) => { if (!ms.getTracks().includes(t)) ms.addTrack(t); });
+      if (videoEl.srcObject !== ms) videoEl.srcObject = ms;
+      videoEl.play().catch(() => onState("tap"));
+    };
+    pc.onicecandidate = (e) => e.candidate && addDoc(collection(vRef, "vCands"), { ...cleanCand(e.candidate.toJSON()), session: mySession }).catch(() => {});
+    pc.onconnectionstatechange = () => {
+      const s = pc?.connectionState;
+      if (s === "connected") onState("playing");
+      if (s === "failed") { onState("reconnecting"); retryT = setTimeout(connect, 3000); }
+    };
+    const pending = [];
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    try {
+      await setDoc(vRef, { offer: { type: offer.type, sdp: offer.sdp }, answer: null, rejected: false, session: mySession, name: user.displayName || user.email || "", at: serverTimestamp() });
+    } catch (e) {
+      onState("locked"); teardown(); return;
+    }
+    subs.push(onSnapshot(vRef, async (s) => {
+      const d = s.data();
+      if (!d || d.session !== mySession || !pc) return;
+      if (d.rejected) { onState("full"); return; }
+      if (d.answer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(d.answer);
+        pending.splice(0).forEach((c) => pc.addIceCandidate(c).catch(() => {}));
+      }
+    }));
+    subs.push(onSnapshot(collection(vRef, "bCands"), (s) => s.docChanges().forEach((ch) => {
+      if (ch.type !== "added" || !pc) return;
+      const c = ch.doc.data();
+      if (c.session !== mySession) return;
+      const cand = new RTCIceCandidate(cleanCand(c));
+      pc.currentRemoteDescription ? pc.addIceCandidate(cand).catch(() => {}) : pending.push(cand);
+    })));
+  }
+
+  const unsubLive = onSnapshot(liveRef, (snap) => {
+    const d = snap.data();
+    if (!d?.active) { session = null; teardown(); onState("offline"); return; }
+    if (d.session !== session) { session = d.session; connect(); }
+  });
+
+  return () => { stopped = true; teardown(); unsubLive(); deleteDoc(vRef).catch(() => {}); };
+}
+
+/* ========================= BROADCASTER (admin) ========================= */
+const QUALITY = {
+  low: { label: "Data saver (≈ 400 kbps)", bitrate: 400_000, width: 640, height: 360 },
+  med: { label: "Standard (≈ 800 kbps)", bitrate: 800_000, width: 960, height: 540 },
+  high: { label: "HD (≈ 1.5 Mbps)", bitrate: 1_500_000, width: 1280, height: 720 }
+};
+
+async function startBroadcast({ matchId, stream, quality = "med", maxViewers = 25, onViewers = () => {} }) {
+  const liveRef = doc(db, "live", matchId);
+  const viewersCol = collection(db, "live", matchId, "viewers");
+  const session = sid();
+  const peers = new Map(); // uid -> pc
+  let current = stream, q = QUALITY[quality] || QUALITY.med, countT = null;
+
+  // clear stale viewer docs from older sessions
+  const old = await getDocs(viewersCol);
+  await Promise.all(old.docs.map((d) => deleteDoc(d.ref).catch(() => {})));
+  await setDoc(liveRef, { active: true, session, startedAt: serverTimestamp(), viewers: 0, matchId }, { merge: true });
+  await updateDoc(doc(db, "matches", matchId), { streamLive: true }).catch(() => {});
+
+  const connectedCount = () => [...peers.values()].filter((p) => p.connectionState === "connected").length;
+  const report = () => {
+    onViewers(connectedCount(), peers.size);
+    clearTimeout(countT);
+    countT = setTimeout(() => updateDoc(liveRef, { viewers: connectedCount() }).catch(() => {}), 1500);
+  };
+  const close = (uid) => {
+    const p = peers.get(uid);
+    if (!p) return;
+    p._unsub?.(); p.close(); peers.delete(uid); report();
+  };
+  const applyBitrate = async (pc) => {
+    for (const s of pc.getSenders()) {
+      if (s.track?.kind !== "video") continue;
+      const params = s.getParameters();
+      params.encodings = params.encodings?.length ? params.encodings : [{}];
+      params.encodings[0].maxBitrate = q.bitrate;
+      await s.setParameters(params).catch(() => {});
+    }
+  };
+
+  const unsub = onSnapshot(viewersCol, (snap) => snap.docChanges().forEach(async (ch) => {
+    const uid = ch.doc.id, d = ch.doc.data();
+    if (ch.type === "removed") return close(uid);
+    if (d.session !== session || !d.offer || d.answer || d.rejected) return;
+    if (peers.get(uid)?._offer === d.offer.sdp) return; // already handling
+    if (!peers.has(uid) && peers.size >= maxViewers) { updateDoc(ch.doc.ref, { rejected: true }).catch(() => {}); return; }
+    close(uid);
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    pc._offer = d.offer.sdp;
+    peers.set(uid, pc);
+    current.getTracks().forEach((t) => pc.addTrack(t, current));
+    pc.onicecandidate = (e) => e.candidate && addDoc(collection(ch.doc.ref, "bCands"), { ...cleanCand(e.candidate.toJSON()), session }).catch(() => {});
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "connected") applyBitrate(pc);
+      if (["failed", "closed"].includes(pc.connectionState)) close(uid); else report();
+    };
+    try {
+      await pc.setRemoteDescription(d.offer);
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await updateDoc(ch.doc.ref, { answer: { type: ans.type, sdp: ans.sdp } });
+      pc._unsub = onSnapshot(collection(ch.doc.ref, "vCands"), (s) => s.docChanges().forEach((c) => {
+        if (c.type !== "added") return;
+        const x = c.doc.data();
+        if (x.session === session) pc.addIceCandidate(new RTCIceCandidate(cleanCand(x))).catch(() => {});
+      }));
+    } catch (e) { console.warn("peer setup failed", e); close(uid); }
+    report();
+  }));
+
+  return {
+    session,
+    get viewers() { return connectedCount(); },
+    /** swap camera/mic without dropping viewers */
+    async replaceStream(newStream) {
+      current = newStream;
+      for (const pc of peers.values()) {
+        for (const s of pc.getSenders()) {
+          const t = newStream.getTracks().find((x) => x.kind === s.track?.kind);
+          if (t) await s.replaceTrack(t).catch(() => {});
+        }
+      }
+    },
+    async setQuality(key) { q = QUALITY[key] || q; for (const pc of peers.values()) await applyBitrate(pc); },
+    async stop() {
+      unsub();
+      [...peers.keys()].forEach(close);
+      clearTimeout(countT);
+      await setDoc(liveRef, { active: false, viewers: 0, endedAt: serverTimestamp() }, { merge: true });
+      await updateDoc(doc(db, "matches", matchId), { streamLive: false }).catch(() => {});
+    }
+  };
+}
+
+return { watchLive, startBroadcast, QUALITY };
+})();
+
+/* ======================= admin ======================= */
+const { enterAdmin } = await (async () => {
+// ===================== SSOHIS OLYMPICS — admin control room =====================
+
+const { collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp, Timestamp, increment } = fs;
+
+const A = { teams: [], players: [], matches: [], events: [], highlights: [], banners: [], payments: [], registrations: [], donations: [] };
+let tab = "dashboard", editMatchId = null, playerFilter = "all";
+const team = (id) => A.teams.find((t) => t.id === id) || { name: "TBD", short: "TBD", color: "#999" };
+const player = (id) => A.players.find((p) => p.id === id) || { name: "Unknown" };
+const match = (id) => A.matches.find((m) => m.id === id);
+const mref = (id) => doc(db, "matches", id);
+const uid36 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const HALF = { football: 45, basketball: 20, volleyball: 0, indoor: 0, athletics: 0 };
+const safe = (p) => p.catch((e) => { toast(e.message, true); throw e; });
+const mLabel = (m) => `${SPORTS[m.sport]?.icon || ""} ${team(m.homeId).short || team(m.homeId).name} v ${team(m.awayId).short || team(m.awayId).name}${m.title ? " · " + m.title : ""}`;
+const toLocalInput = (d) => { d = toDate(d); if (!d) return ""; const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
+const teamOpts = (sel) => A.teams.map((t) => `<option value="${esc(t.id)}" ${t.id === sel ? "selected" : ""}>${esc(t.name)}</option>`).join("");
+const sportOpts = (sel) => Object.entries(SPORTS).map(([k, v]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${v.icon} ${v.label}</option>`).join("");
+const crest = (t) => `<span class="crest sm" style="background:${esc(t.color || "#2a0f6b")}">${t.logo ? `<img src="${esc(cld(t.logo, "w_80,h_80,c_fill"))}" alt="">` : esc(t.short || initials(t.name))}</span>`;
+const fileOf = (input) => input?.files?.[0] || null;
+
+/* ===================== AUTH ===================== */
+let curUser = null, adminActive = false, connecting = false;
+const UNLOCK_KEY = "ssohis_admin_ok";
+const unlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === "1"; } catch { return false; } };
+const setUnlocked = (v) => { try { v ? sessionStorage.setItem(UNLOCK_KEY, "1") : sessionStorage.removeItem(UNLOCK_KEY); } catch {} };
+function enterAdmin() { adminActive = true; if (unlocked()) connectInBackground(); gate(); }
+function showLogin(msg = "") { $("#loginView").hidden = false; $("#adminApp").hidden = true; $("#lgErr").textContent = msg; }
+
+// The control room opens on the hardcoded login alone. Firebase is only used for data.
+function gate() {
+  if (!adminActive) return;
+  if (!unlocked()) return showLogin("");
+  const first = $("#adminApp").hidden;
+  $("#loginView").hidden = true; $("#adminApp").hidden = false;
+  paintFb();
+  if (fbReady()) subscribe();
+  if (first) show(tab);
+}
+const fbReady = () => !NO_CONFIG && curUser && curUser.email?.toLowerCase() === ADMIN_LOGIN.email.toLowerCase();
+let fbMsg = "";
+function paintFb() {
+  const el = $("#fbStatus"); if (!el) return;
+  if (fbReady()) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = NO_CONFIG
+    ? "⚠️ Firebase config missing. Paste it in the CONFIG section so data can load and save."
+    : connecting ? "Connecting to the database…" : `⚠️ Database not connected${fbMsg ? ": " + esc(fbMsg) : ""}. Changes won't save. <button class="btn btn-sm btn-light" id="fbRetry">Retry</button>`;
+  const r = $("#fbRetry"); if (r) r.onclick = () => connectInBackground();
+}
+if (!NO_CONFIG) authApi.onAuthStateChanged(auth, (u) => { curUser = u; gate(); });
+
+// Quietly sign Firebase in with the same email/password (creates the account the first time),
+// because Firestore only accepts saves from a signed-in admin.
+async function connectInBackground() {
+  if (NO_CONFIG || fbReady() || connecting) return paintFb();
+  connecting = true; fbMsg = ""; paintFb();
+  const { email, password } = ADMIN_LOGIN;
+  try {
+    if (curUser) await authApi.signOut(auth);
+    try { await authApi.signInWithEmailAndPassword(auth, email, password); }
+    catch (e) {
+      if (!/user-not-found|invalid-credential|invalid-login|wrong-password/i.test(e.code || "")) throw e;
+      try { await authApi.createUserWithEmailAndPassword(auth, email, password); }
+      catch (e2) {
+        if (/email-already-in-use/i.test(e2.code || "")) throw new Error("this email already has a Firebase account with a different password. Delete it in Firebase → Authentication → Users, then Retry");
+        throw e2;
+      }
+    }
+  } catch (err) {
+    fbMsg = /operation-not-allowed/i.test(err.code || "") ? "turn on Email/Password in Firebase → Authentication → Sign-in method" : String(err.message || err).replace("Firebase: ", "");
+  }
+  connecting = false; gate(); paintFb();
+}
+
+$("#loginForm").onsubmit = (e) => {
+  e.preventDefault();
+  const email = $("#lgEmail").value.trim().toLowerCase(), pass = $("#lgPass").value;
+  if (email !== ADMIN_LOGIN.email.toLowerCase() || pass !== ADMIN_LOGIN.password) return showLogin("Wrong email or password.");
+  $("#lgPass").value = "";
+  setUnlocked(true);
+  gate();               // open the dashboard immediately
+  connectInBackground(); // database connects behind the scenes
+};
+$("#logoutBtn").onclick = async () => {
+  if (B.bc && !confirm("You are live. Signing out ends the stream. Continue?")) return;
+  await endLive(); setUnlocked(false);
+  if (!NO_CONFIG) await authApi.signOut(auth).catch(() => {});
+  location.href = "index.html";
+};
+
+/* ===================== DATA ===================== */
+let subbed = false;
+function subscribe() {
+  if (subbed || !fbReady()) return; subbed = true;
+  const live = (key, q) => onSnapshot(q, (s) => { A[key] = s.docs.map((d) => ({ id: d.id, ...d.data() })); refresh(); }, (e) => console.warn(key, e.message));
+  live("teams", query(collection(db, "teams"), orderBy("name")));
+  live("players", query(collection(db, "players"), orderBy("name")));
+  live("matches", query(collection(db, "matches"), orderBy("kickoff", "desc")));
+  live("events", query(collection(db, "events"), orderBy("date", "desc")));
+  live("highlights", query(collection(db, "highlights"), orderBy("createdAt", "desc")));
+  live("banners", query(collection(db, "banners"), orderBy("endAt", "desc")));
+  live("payments", query(collection(db, "payments"), orderBy("createdAt", "desc"), limit(300)));
+}
+let rT;
+function refresh() {
+  clearTimeout(rT);
+  rT = setTimeout(() => $$("[data-dyn]").forEach((el) => {
+    if (el.dataset.keepFocus !== undefined && el.contains(document.activeElement)) return;
+    const fn = DYN[el.dataset.dyn]; if (fn) el.innerHTML = fn();
+  }), 50);
+}
+setInterval(() => $$(".clock[data-mid]").forEach((el) => { const m = match(el.dataset.mid); if (m) el.textContent = matchMinute(m) || ""; }), 10000);
+
+/* ===================== NAV ===================== */
+function show(t) {
+  tab = TABS[t] ? t : "dashboard";
+  $$("#sideNav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#panel").innerHTML = TABS[tab]();
+  WIRE[tab]?.();
+  refresh();
+  window.scrollTo(0, 0);
+}
+$("#sideNav").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { editMatchId = null; show(b.dataset.tab); } };
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-goto]"); if (g) show(g.dataset.goto); });
+
+/* ===================== DYNAMIC REGIONS ===================== */
+const DYN = {
+  kpis() {
+    const ok = A.payments.filter((p) => p.status === "successful");
+    const rev = ok.reduce((s, p) => s + (p.amount || 0), 0);
+    const live = A.matches.filter((m) => m.status === "live").length;
+    const today = A.matches.filter((m) => m.status === "scheduled" && toDate(m.kickoff)?.toDateString() === new Date().toDateString()).length;
+    const ads = A.banners.filter((b) => b.active !== false && toDate(b.endAt) > new Date()).length;
+    return [["Live now", live], ["Today's fixtures", today], ["Active banners", ads], ["Revenue (last 300)", naira(rev)], ["Registrations", A.payments.filter((p) => p.purpose === "registration").length], ["Highlights", A.highlights.length]]
+      .map(([l, v]) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join("");
+  },
+  liveList() {
+    const list = A.matches.filter((m) => m.status === "live" || (m.status === "scheduled" && toDate(m.kickoff) - Date.now() < 86400e3)).sort((a, b) => toDate(a.kickoff) - toDate(b.kickoff));
+    return list.length ? `<ul class="alist">${list.map(matchLi).join("")}</ul>` : `<div class="empty">Nothing live or in the next 24 hours.</div>`;
+  },
+  matchesList() { return A.matches.length ? `<ul class="alist">${A.matches.map(matchLi).join("")}</ul>` : `<div class="empty">No matches yet. Create one above.</div>`; },
+  mcScore() { const m = match(editMatchId); return m ? scoreboard(m) : ""; },
+  studioScore() { const m = match(B.matchId || $("#stMatch")?.value); return m ? scoreboard(m, true) : `<div class="empty">Pick a match.</div>`; },
+  mcEvents() {
+    const m = match(editMatchId); if (!m) return "";
+    const ev = (m.events || []).slice().sort((a, b) => (b.min || 0) - (a.min || 0));
+    const icon = { goal: "⚽", own_goal: "⚽OG", yellow: "🟨", red: "🟥", score: "🏀", sub: "🔁", note: "📝" };
+    return ev.length ? `<ul class="alist">${ev.map((e) => `<li><b style="width:40px">${e.min ?? ""}'</b><span class="grow">${icon[e.type] || ""} ${esc(e.player ? player(e.player).name : "")} ${e.type === "score" ? "+" + e.value : ""} ${e.assist ? `<small class="muted">(ast ${esc(player(e.assist).name)})</small>` : ""} ${esc(e.text || "")} <small class="muted">· ${esc(team(e.side === "home" ? m.homeId : m.awayId).short)}</small></span><button class="btn btn-sm btn-light" data-act="del-ev" data-id="${esc(e.id)}">Delete</button></li>`).join("")}</ul>` : `<div class="empty small">No events yet.</div>`;
+  },
+  mcStats() {
+    const m = match(editMatchId); if (!m) return "";
+    const keys = SPORT_STATS[m.sport] || [];
+    if (!keys.length) return `<div class="empty small">No team stats for this sport.</div>`;
+    const num = (k, i) => `<div class="num-ctl"><button data-act="stat-step" data-k="${k}" data-i="${i}" data-d="-1">−</button><input type="number" min="0" value="${m.stats?.[k]?.[i] ?? 0}" data-act="stat" data-k="${k}" data-i="${i}"><button data-act="stat-step" data-k="${k}" data-i="${i}" data-d="1">+</button></div>`;
+    return `<div class="stat-edit"><b>${esc(team(m.homeId).short)}</b><span></span><b>${esc(team(m.awayId).short)}</b></div>` +
+      keys.map((k) => `<div class="stat-edit">${num(k, 0)}<label>${STAT_LABELS[k] || k}</label>${num(k, 1)}</div>`).join("");
+  },
+  mcLineups() {
+    const m = match(editMatchId); if (!m) return "";
+    const side = (k, tid) => {
+      const sel = new Set(m.lineups?.[k] || []);
+      const ps = A.players.filter((p) => p.teamId === tid);
+      return `<div><b>${esc(team(tid).name)}</b><div class="checks">${ps.map((p) => `<label><input type="checkbox" data-act="lineup" data-side="${k}" value="${esc(p.id)}" ${sel.has(p.id) ? "checked" : ""}> ${esc(p.number ?? "")} ${esc(p.name)}</label>`).join("") || `<span class="muted small">Add players first.</span>`}</div></div>`;
+    };
+    return `<div class="grid g2">${side("home", m.homeId)}${side("away", m.awayId)}</div>`;
+  },
+  mcMotm() {
+    const m = match(editMatchId); if (!m) return "";
+    const pool = A.players.filter((p) => p.teamId === m.homeId || p.teamId === m.awayId);
+    const sel = new Set(m.motmCandidates || []);
+    const votes = m.motmVotes || {};
+    const total = Object.values(votes).reduce((s, v) => s + v, 0);
+    const win = motmWinner(m);
+    return `<div class="row" style="margin-bottom:10px"><button class="btn btn-sm ${m.motmOpen ? "btn-hot" : "btn-primary"}" data-act="motm-toggle">${m.motmOpen ? "Close voting" : "Open voting"}</button>
+      <span class="small muted">${total} votes · ${naira((total * PRICES.motmVoteCoins * PRICES.nairaPerCoinPack) / PRICES.coinsPerPack)} worth of coins</span>
+      <label class="small" style="margin-left:auto">Lock winner <select data-act="motm-winner"><option value="">Auto (most votes)</option>${pool.map((p) => `<option value="${esc(p.id)}" ${m.motmWinner === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label></div>
+      <div class="checks">${pool.map((p) => `<label><input type="checkbox" data-act="motm-cand" value="${esc(p.id)}" ${sel.has(p.id) ? "checked" : ""}> ${esc(p.name)} <small class="muted">${votes[p.id] || 0}v</small> ${win === p.id ? "🏆" : ""}</label>`).join("") || `<span class="muted small">Add players first.</span>`}</div>`;
+  },
+  teamsList() {
+    return A.teams.length ? `<ul class="alist">${A.teams.map((t) => `<li>${crest(t)}<span class="grow"><b>${esc(t.name)}</b> <small class="muted">${esc(t.short || "")} · ${(t.sports || Object.keys(SPORTS)).map((s) => SPORTS[s]?.icon || "").join(" ")}</small></span><span class="acts"><button class="btn btn-sm btn-light" data-act="edit-team" data-id="${esc(t.id)}">Edit</button><button class="btn btn-sm btn-light" data-act="del" data-col="teams" data-id="${esc(t.id)}">Delete</button></span></li>`).join("")}</ul>` : `<div class="empty">No teams yet.</div>`;
+  },
+  playersList() {
+    const list = A.players.filter((p) => playerFilter === "all" || p.teamId === playerFilter);
+    return list.length ? `<ul class="alist">${list.map((p) => `<li><span class="avatar" style="width:34px;height:34px;background:${esc(team(p.teamId).color || "#555")}">${p.photo ? `<img src="${esc(cld(p.photo, "w_80,h_80,c_fill,g_face"))}" alt="">` : esc(initials(p.name))}</span><span class="grow"><b>${esc(p.name)}</b> <small class="muted">#${esc(p.number ?? "-")} · ${esc(p.position || "")} · ${esc(team(p.teamId).name)}</small></span><span class="acts"><button class="btn btn-sm btn-light" data-act="edit-player" data-id="${esc(p.id)}">Edit</button><button class="btn btn-sm btn-light" data-act="del" data-col="players" data-id="${esc(p.id)}">Delete</button></span></li>`).join("")}</ul>` : `<div class="empty">No players.</div>`;
+  },
+  medalsList() {
+    return A.events.length ? `<ul class="alist">${A.events.map((e) => `<li><span class="grow"><b>${esc(e.name)}</b> <small class="muted">${fmtShort(e.date)} · ${SPORTS[e.sport]?.label || ""}</small><br><small>🥇 ${esc(team(e.gold).name)}${e.goldName ? ` (${esc(e.goldName)})` : ""} ${e.result ? "· " + esc(e.result) : ""} · 🥈 ${esc(team(e.silver).name)} · 🥉 ${esc(team(e.bronze).name)}</small></span><button class="btn btn-sm btn-light" data-act="del" data-col="events" data-id="${esc(e.id)}">Delete</button></li>`).join("")}</ul>` : `<div class="empty">No finals recorded.</div>`;
+  },
+  hlList() {
+    return A.highlights.length ? `<ul class="alist">${A.highlights.map((h) => `<li><img class="thumb" src="${esc(h.thumb || (h.videoUrl ? cld(h.videoUrl, "so_2,w_160,h_90,c_fill").replace(/\.(mp4|webm|mov|mkv)$/i, ".jpg") : ""))}" alt=""><span class="grow"><b>${esc(h.title)}</b><br><small class="muted">${fmtShort(h.createdAt)}${h.matchId && match(h.matchId) ? " · " + esc(mLabel(match(h.matchId))) : ""}</small></span><span class="acts"><a class="btn btn-sm btn-light" href="${esc(h.videoUrl)}" target="_blank" rel="noopener">View</a><button class="btn btn-sm btn-light" data-act="del" data-col="highlights" data-id="${esc(h.id)}">Delete</button></span></li>`).join("")}</ul>` : `<div class="empty">No highlights yet.</div>`;
+  },
+  bannersList() {
+    const now = new Date();
+    return A.banners.length ? `<ul class="alist">${A.banners.map((b) => {
+      const st = toDate(b.endAt) < now ? "expired" : b.active === false ? "paused" : "active";
+      return `<li><img class="thumb" src="${esc(cld(b.imageUrl, "w_240,h_80,c_fill"))}" alt=""><span class="grow"><b>${esc(b.brand)}</b> <span class="status ${st}">${st}</span><br><small class="muted">Ends ${fmtShort(b.endAt)} ${fmtTime(b.endAt)} · ${b.txRef ? "Paid" : "Added by admin"}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener">link</a>` : ""}</small></span>
+        <span class="acts"><button class="btn btn-sm btn-light" data-act="ban-extend" data-id="${esc(b.id)}">+${PRICES.bannerDays} days</button>${st !== "expired" ? `<button class="btn btn-sm btn-light" data-act="ban-toggle" data-id="${esc(b.id)}">${st === "paused" ? "Resume" : "Pause"}</button>` : ""}<button class="btn btn-sm btn-light" data-act="del" data-col="banners" data-id="${esc(b.id)}">Delete</button></span></li>`;
+    }).join("")}</ul>` : `<div class="empty">No banners yet.</div>`;
+  },
+  moneyKpis() {
+    const ok = A.payments.filter((p) => p.status === "successful");
+    const by = (k) => ok.filter((p) => p.purpose === k).reduce((s, p) => s + p.amount, 0);
+    return [["Coins sold", by("coins")], ["Banners", by("banner")], ["Registrations", by("registration")], ["Donations", by("donation")]].map(([l, v]) => `<div class="kpi"><span>${l}</span><b>${naira(v)}</b></div>`).join("");
+  },
+  payList() {
+    return A.payments.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Customer</th><th>Purpose</th><th>Amount</th><th>Flutterwave ID</th><th>Checked</th></tr></thead><tbody>${A.payments.map((p) => `<tr><td>${fmtShort(p.createdAt)} ${fmtTime(p.createdAt)}</td><td>${esc(p.email || p.uid)}</td><td>${esc(p.purpose)}${p.coins ? ` <small class="muted">(${p.coins} coins)</small>` : ""}</td><td><b>${naira(p.amount)}</b></td><td><small>${esc(p.id)}</small></td><td>${p.verified ? `<span class="status successful">✓ checked</span>` : p.flagged ? `<span class="status mismatch">fake</span>` : `<button class="btn btn-sm btn-light" data-act="pay-ok" data-id="${esc(p.id)}">✓ Real</button> <button class="btn btn-sm btn-light" data-act="pay-bad" data-id="${esc(p.id)}">✗ Fake</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No payments yet.</div>`;
+  },
+  regList() {
+    const regs = A.payments.filter((p) => p.purpose === "registration").map((p) => ({ ...p.meta, id: p.id, email: p.email, createdAt: p.createdAt, status: p.approved ? "approved" : "paid" }));
+    return regs.length ? `<ul class="alist">${regs.map((r) => `<li><span class="grow"><b>${esc(r.teamName)}</b> · ${esc(SPORTS[r.sport]?.label || r.sport)}<br><small class="muted">Captain ${esc(r.captain)} · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> · ${esc(r.email || "")} · ${fmtShort(r.createdAt)} · Flutterwave ID ${esc(r.id)}</small></span><span class="status ${r.status === "approved" ? "successful" : "pending"}">${esc(r.status)}</span>${r.status !== "approved" ? `<button class="btn btn-sm btn-primary" data-act="reg-approve" data-id="${esc(r.id)}">Approve & create team</button>` : ""}</li>`).join("")}</ul>` : `<div class="empty">No registrations yet.</div>`;
+  },
+  donList() {
+    const dons = A.payments.filter((p) => p.purpose === "donation").map((p) => ({ ...p, note: p.meta?.note }));
+    return dons.length ? `<ul class="alist">${dons.map((d) => `<li><span class="grow"><b>${naira(d.amount)}</b> from ${esc(d.name || d.email || "Anonymous")}${d.note ? `<br><small class="muted">"${esc(d.note)}"</small>` : ""}</span><small class="muted">${fmtShort(d.createdAt)}</small></li>`).join("")}</ul>` : `<div class="empty">No donations yet.</div>`;
+  }
+};
+
+function matchLi(m) {
+  return `<li><span class="status ${m.status}">${m.status === "live" ? `LIVE <span class="clock" data-mid="${esc(m.id)}">${matchMinute(m)}</span>` : m.status}</span>
+    <span class="grow"><b>${esc(mLabel(m))}</b> ${m.status !== "scheduled" ? `<b>${m.homeScore ?? 0}-${m.awayScore ?? 0}</b>` : ""} ${m.streamLive ? "🎥" : ""}<br><small class="muted">${fmtDay(m.kickoff)} ${fmtTime(m.kickoff)}${m.venue ? " · " + esc(m.venue) : ""}</small></span>
+    <span class="acts"><button class="btn btn-sm btn-dark" data-act="control" data-id="${esc(m.id)}">Control</button><button class="btn btn-sm btn-light" data-act="to-studio" data-id="${esc(m.id)}">🎥 Stream</button></span></li>`;
+}
+
+function scoreboard(m, compact = false) {
+  const h = team(m.homeId), a = team(m.awayId);
+  const isBall = m.sport === "basketball";
+  const steps = isBall ? [1, 2, 3] : [1];
+  const btns = (side) => `<div class="sbtns">${steps.map((n) => `<button class="btn btn-sm btn-primary" data-act="score" data-mid="${esc(m.id)}" data-side="${side}" data-d="${n}">+${n}</button>`).join("")}<button class="btn btn-sm btn-ghost" data-act="score" data-mid="${esc(m.id)}" data-side="${side}" data-d="-1">−1</button></div>`;
+  const P = (act, label, cls = "btn-light") => `<button class="btn btn-sm ${cls}" data-act="period" data-mid="${esc(m.id)}" data-p="${act}">${label}</button>`;
+  return `<div class="scoreboard">
+      <div><div class="tn">${esc(h.short || h.name)}</div>${btns("home")}</div>
+      <div><div class="sc">${m.homeScore ?? 0}-${m.awayScore ?? 0}</div><div><span class="status ${m.status}">${m.status}</span> <b class="clock" data-mid="${esc(m.id)}">${matchMinute(m)}</b> ${m.period ? `<small>${esc(m.period)}</small>` : ""}</div></div>
+      <div><div class="tn">${esc(a.short || a.name)}</div>${btns("away")}</div>
+    </div>
+    <div class="periods">
+      ${P("kickoff", "▶ Kick off", "btn-primary")}${P("ht", "Half-time")}${P("2h", "▶ 2nd half")}${P("pause", "⏸ Pause clock")}${P("resume", "⏯ Resume clock")}${P("ft", "🏁 Full time", "btn-hot")}
+      ${compact ? "" : P("reset", "Reset to scheduled")}
+      <span class="num-ctl" style="margin-left:auto"><input type="number" min="0" placeholder="min" id="setMin-${esc(m.id)}"><button class="btn btn-sm btn-light" style="width:auto;padding:0 10px" data-act="set-min" data-mid="${esc(m.id)}">Set clock</button></span>
+    </div>`;
+}
+
+/* ===================== PANELS ===================== */
+const TABS = {
+  dashboard: () => `<div class="ptitle"><h1>Dashboard</h1><button class="btn btn-primary" data-goto="matches">+ New match</button></div>
+    <div class="kpis" data-dyn="kpis"></div>
+    <div class="card"><div class="date-head">Live & next 24 hours</div><div data-dyn="liveList"></div></div>`,
+
+  matches: () => editMatchId && match(editMatchId) ? matchControl(match(editMatchId)) : `
+    <div class="ptitle"><h1>Matches & scores</h1></div>
+    <details class="card" ${A.matches.length ? "" : "open"} style="margin-bottom:18px"><summary>+ Create a match</summary><form class="card-pad" id="newMatch">
+      <div class="row">
+        <label class="field"><span>Sport</span><select name="sport">${sportOpts("football")}</select></label>
+        <label class="field"><span>Title (optional, e.g. "Semi-final", "Table tennis singles")</span><input name="title" maxlength="60"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Home</span><select name="homeId" required>${teamOpts()}</select></label>
+        <label class="field"><span>Away</span><select name="awayId" required>${teamOpts(A.teams[1]?.id)}</select></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Kick-off</span><input name="kickoff" type="datetime-local" required></label>
+        <label class="field"><span>Venue</span><input name="venue" maxlength="60" placeholder="Main Bowl"></label>
+      </div>
+      <label class="small"><input type="checkbox" name="streamFree"> Free to watch (no coins needed)</label><br><br>
+      <button class="btn btn-primary">Create match</button>
+    </form></details>
+    <div class="card"><div class="date-head">All matches</div><div data-dyn="matchesList"></div></div>`,
+
+  studio: () => `
+    <div class="ptitle"><h1>Live studio</h1><span class="muted small">Stream from this phone or laptop camera</span></div>
+    <div class="studio">
+      <div>
+        <div class="player"><span class="badge" id="stBadge"></span><span class="viewers" id="stViewers" hidden></span><video id="stPreview" playsinline muted autoplay></video>
+          <div class="overlay" id="stOverlay"><div><h3>Camera off</h3><p style="opacity:.75">Pick a match and start your camera.</p></div></div></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-dark" id="stCam">📷 Start camera</button>
+          <button class="btn btn-light" id="stFlip">🔄 Flip camera</button>
+          <button class="btn btn-light" id="stMute">🎙️ Mute</button>
+          <button class="btn btn-hot" id="stLive">🔴 Go live</button>
+        </div>
+        <div class="card card-pad" style="margin-top:16px">
+          <h3>Clips → highlights</h3>
+          <p class="small muted" style="margin-top:0">Record a moment while streaming, then upload it straight to Highlights.</p>
+          <div class="row"><button class="btn btn-dark" id="recBtn">⏺ Record clip</button><span id="recInfo" class="small"></span></div>
+          <div id="clipBox" hidden style="margin-top:12px">
+            <video id="clipVideo" controls playsinline style="width:100%;max-height:260px;background:#000;border-radius:10px"></video>
+            <div class="row" style="margin-top:10px"><label class="field"><span>Clip title</span><input id="clipTitle" maxlength="80" placeholder="e.g. Adeyemi screamer 58'"></label><button class="btn btn-primary" id="clipUp">Upload highlight</button><button class="btn btn-light" id="clipDrop">Discard</button></div>
+            <div class="progress"><i id="clipProg"></i></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card card-pad" style="margin-bottom:16px">
+          <label class="field"><span>Match</span><select id="stMatch">${A.matches.filter((m) => m.status !== "ft" || m.id === B.matchId).map((m) => `<option value="${esc(m.id)}" ${m.id === (B.matchId || studioPick) ? "selected" : ""}>${esc(mLabel(m))} · ${fmtShort(m.kickoff)}</option>`).join("")}</select></label>
+          <div class="row">
+            <label class="field"><span>Camera</span><select id="stVideoDev"><option value="">Default / back camera</option></select></label>
+            <label class="field"><span>Mic</span><select id="stAudioDev"><option value="">Default mic</option></select></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Quality</span><select id="stQuality">${Object.entries(QUALITY).map(([k, q]) => `<option value="${k}" ${k === B.quality ? "selected" : ""}>${q.label}</option>`).join("")}</select></label>
+            <label class="field"><span>Max viewers</span><input id="stMax" type="number" min="1" max="200" value="${B.maxViewers}"></label>
+          </div>
+          <p class="small muted" style="margin:0">Each viewer uses your upload bandwidth. At Standard quality, a 10 Mbps upload handles ~10 viewers. Use Wi-Fi or a strong 4G/5G signal.</p>
+        </div>
+        <div data-dyn="studioScore"></div>
+      </div>
+    </div>`,
+
+  teams: () => `<div class="ptitle"><h1>Teams</h1></div>
+    <form class="card card-pad" id="teamForm" style="margin-bottom:18px"><h3 id="teamFormTitle">Add team</h3><input type="hidden" name="id">
+      <div class="row"><label class="field"><span>Name</span><input name="name" required maxlength="40" placeholder="300 Level"></label>
+      <label class="field"><span>Short name</span><input name="short" maxlength="5" placeholder="300L"></label>
+      <label class="field" style="max-width:120px"><span>Colour</span><input name="color" type="color" value="#2a0f6b" style="height:44px;padding:4px"></label></div>
+      <label class="field"><span>Logo (optional)</span><input name="logo" type="file" accept="image/*"></label>
+      <span class="small" style="font-weight:600">Competes in</span><div class="checks" style="margin-bottom:12px">${Object.entries(SPORTS).map(([k, v]) => `<label><input type="checkbox" name="sports" value="${k}" checked> ${v.icon} ${v.label}</label>`).join("")}</div>
+      <div class="row"><button class="btn btn-primary">Save team</button><button type="button" class="btn btn-light" id="teamReset">Clear</button></div>
+    </form>
+    <div class="card" data-dyn="teamsList"></div>`,
+
+  players: () => `<div class="ptitle"><h1>Players</h1></div>
+    <form class="card card-pad" id="playerForm" style="margin-bottom:18px"><h3 id="playerFormTitle">Add player</h3><input type="hidden" name="id">
+      <div class="row"><label class="field"><span>Full name</span><input name="name" required maxlength="60"></label>
+      <label class="field"><span>Team</span><select name="teamId" required>${teamOpts()}</select></label></div>
+      <div class="row"><label class="field"><span>Shirt number</span><input name="number" type="number" min="0" max="99"></label>
+      <label class="field"><span>Position</span><input name="position" maxlength="12" placeholder="GK / DF / MF / FW / G / F"></label>
+      <label class="field"><span>Photo (optional)</span><input name="photo" type="file" accept="image/*"></label></div>
+      <div class="row"><button class="btn btn-primary">Save player</button><button type="button" class="btn btn-light" id="playerReset">Clear</button></div>
+    </form>
+    <div class="chips"><button class="chip ${playerFilter === "all" ? "on" : ""}" data-act="pfilter" data-id="all">All</button>${A.teams.map((t) => `<button class="chip ${playerFilter === t.id ? "on" : ""}" data-act="pfilter" data-id="${esc(t.id)}">${esc(t.short || t.name)}</button>`).join("")}</div>
+    <div class="card" data-dyn="playersList"></div>`,
+
+  medals: () => `<div class="ptitle"><h1>Medals & finals</h1></div>
+    <p class="muted">Record every final here (athletics races, chess, table tennis, team-sport finals). The overall medal table builds itself from these.</p>
+    <form class="card card-pad" id="medalForm" style="margin-bottom:18px">
+      <div class="row"><label class="field"><span>Event name</span><input name="name" required maxlength="60" placeholder="100m Men — Final"></label>
+      <label class="field"><span>Sport</span><select name="sport">${sportOpts("athletics")}</select></label>
+      <label class="field"><span>Date</span><input name="date" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label></div>
+      <div class="row"><label class="field"><span>🥇 Gold</span><select name="gold"><option value="">—</option>${teamOpts()}</select></label>
+      <label class="field"><span>🥈 Silver</span><select name="silver"><option value="">—</option>${teamOpts()}</select></label>
+      <label class="field"><span>🥉 Bronze</span><select name="bronze"><option value="">—</option>${teamOpts()}</select></label></div>
+      <div class="row"><label class="field"><span>Winner's name (optional)</span><input name="goldName" maxlength="60"></label>
+      <label class="field"><span>Winning time / score (optional)</span><input name="result" maxlength="30" placeholder="11.42s"></label></div>
+      <button class="btn btn-primary">Save result</button>
+    </form>
+    <div class="card" data-dyn="medalsList"></div>`,
+
+  highlights: () => `<div class="ptitle"><h1>Highlights</h1></div>
+    <form class="card card-pad" id="hlForm" style="margin-bottom:18px">
+      <div class="row"><label class="field"><span>Title</span><input name="title" required maxlength="80"></label>
+      <label class="field"><span>Match (optional)</span><select name="matchId"><option value="">—</option>${A.matches.map((m) => `<option value="${esc(m.id)}">${esc(mLabel(m))} · ${fmtShort(m.kickoff)}</option>`).join("")}</select></label></div>
+      <label class="field"><span>Video file (MP4/MOV, under 100MB on Cloudinary free plan)</span><input name="video" type="file" accept="video/*" required></label>
+      <label class="field"><span>Custom thumbnail (optional)</span><input name="thumb" type="file" accept="image/*"></label>
+      <div class="progress"><i id="hlProg"></i></div>
+      <button class="btn btn-primary" id="hlBtn">Upload highlight</button>
+    </form>
+    <div class="card" data-dyn="hlList"></div>`,
+
+  banners: () => `<div class="ptitle"><h1>Brand banners</h1><span class="muted small">${naira(PRICES.bannerNaira)} / ${PRICES.bannerDays} days · paid banners go live automatically</span></div>
+    <details class="card" style="margin-bottom:18px"><summary>+ Add a sponsor banner manually (free / paid offline)</summary><form class="card-pad" id="banForm">
+      <div class="row"><label class="field"><span>Brand</span><input name="brand" required maxlength="60"></label>
+      <label class="field"><span>Link</span><input name="link" type="url" placeholder="https://"></label>
+      <label class="field" style="max-width:120px"><span>Days</span><input name="days" type="number" min="1" max="60" value="${PRICES.bannerDays}"></label></div>
+      <label class="field"><span>Image (1200×400)</span><input name="image" type="file" accept="image/*" required></label>
+      <button class="btn btn-primary">Publish banner</button></form></details>
+    <div class="card" data-dyn="bannersList"></div>`,
+
+  money: () => `<div class="ptitle"><h1>Payments</h1></div>
+    <div class="kpis" data-dyn="moneyKpis"></div>
+    <div class="card" style="margin-bottom:18px"><div class="date-head">Team registrations</div><div data-dyn="regList"></div></div>
+    <div class="card" style="margin-bottom:18px"><div class="date-head">Donations</div><div data-dyn="donList"></div></div>
+    <div class="card"><div class="date-head">All transactions</div><p class="small muted" style="margin:10px 18px">Compare each Flutterwave ID with your Flutterwave dashboard (Transactions). Mark it <b>Real</b> once you've seen it there. <b>Fake</b> takes back any coins it gave and pulls its banner.</p><div data-dyn="payList"></div></div>`,
+
+  users: () => `<div class="ptitle"><h1>Users & coins</h1></div>
+    <form class="card card-pad" id="coinForm" style="margin-bottom:18px"><h3>Adjust a user's coins</h3><p class="small muted" style="margin-top:0">Use for refunds, prizes or fixing a failed payment. Negative numbers remove coins.</p>
+      <div class="row"><label class="field"><span>User email</span><input name="email" type="email" required></label>
+      <label class="field" style="max-width:140px"><span>Coins (+/−)</span><input name="delta" type="number" required></label>
+      <label class="field"><span>Reason</span><input name="reason" maxlength="80" required placeholder="Refund for failed stream"></label></div>
+      <button class="btn btn-primary">Apply</button></form>
+    <div class="card card-pad"><h3>Admins</h3><p class="small muted" style="margin:0">Admins are the emails in <code>ADMIN_EMAILS</code> (CONFIG, top of the script) <b>and</b> in <code>isAdmin()</code> in firestore.rules. Add new emails to both lists.</p></div>`
+};
+
+function matchControl(m) {
+  const both = A.players.filter((p) => p.teamId === m.homeId || p.teamId === m.awayId);
+  const pOpts = `<option value="">—</option>` + both.map((p) => `<option value="${esc(p.id)}">${esc(team(p.teamId).short)} · ${esc(p.name)}</option>`).join("");
+  const isBall = m.sport === "basketball";
+  return `<div class="ptitle"><h1>${esc(mLabel(m))}</h1><div class="row"><button class="btn btn-light" data-act="back">← All matches</button><button class="btn btn-dark" data-act="to-studio" data-id="${esc(m.id)}">🎥 Stream this match</button></div></div>
+    <div data-dyn="mcScore"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <form class="card card-pad" id="evForm"><h3>Add event</h3>
+        <div class="row"><label class="field"><span>Type</span><select name="type">${isBall ? `<option value="score">🏀 Points</option>` : ""}<option value="goal">⚽ Goal</option><option value="own_goal">Own goal</option><option value="yellow">🟨 Yellow card</option><option value="red">🟥 Red card</option><option value="sub">🔁 Substitution</option><option value="note">📝 Note</option></select></label>
+        <label class="field"><span>For team</span><select name="side"><option value="home">${esc(team(m.homeId).name)}</option><option value="away">${esc(team(m.awayId).name)}</option></select></label></div>
+        <div class="row"><label class="field"><span>Player</span><select name="player">${pOpts}</select></label><label class="field"><span>Assist / sub on</span><select name="assist">${pOpts}</select></label></div>
+        <div class="row"><label class="field"><span>Minute</span><input name="min" type="number" min="0" max="200" placeholder="auto"></label>${isBall ? `<label class="field"><span>Points</span><select name="value"><option>2</option><option>3</option><option>1</option></select></label>` : ""}<label class="field"><span>Note</span><input name="text" maxlength="80"></label></div>
+        <p class="small muted" style="margin-top:0">Goals and points update the score automatically. For an own goal, pick the team that <b>benefits</b>.</p>
+        <button class="btn btn-primary">Add event</button></form>
+      <div class="card"><div class="date-head">Timeline</div><div data-dyn="mcEvents"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card card-pad"><h3>Team stats</h3><div data-dyn="mcStats" data-keep-focus></div></div>
+      <div class="card card-pad"><h3>Man of the Match</h3><div data-dyn="mcMotm"></div></div>
+    </div>
+    <div class="card card-pad" style="margin-top:16px"><h3>Line-ups</h3><div data-dyn="mcLineups"></div></div>
+    <form class="card card-pad" id="mdForm" style="margin-top:16px"><h3>Match details</h3>
+      <div class="row"><label class="field"><span>Sport</span><select name="sport">${sportOpts(m.sport)}</select></label><label class="field"><span>Title</span><input name="title" value="${esc(m.title || "")}" maxlength="60"></label></div>
+      <div class="row"><label class="field"><span>Home</span><select name="homeId">${teamOpts(m.homeId)}</select></label><label class="field"><span>Away</span><select name="awayId">${teamOpts(m.awayId)}</select></label></div>
+      <div class="row"><label class="field"><span>Kick-off</span><input name="kickoff" type="datetime-local" value="${toLocalInput(m.kickoff)}"></label><label class="field"><span>Venue</span><input name="venue" value="${esc(m.venue || "")}"></label><label class="field" style="max-width:140px"><span>Half length (min)</span><input name="halfLength" type="number" min="0" value="${m.halfLength ?? HALF[m.sport] ?? 45}"></label></div>
+      <label class="small"><input type="checkbox" name="streamFree" ${m.streamFree ? "checked" : ""}> Free to watch</label><br><br>
+      <div class="row"><button class="btn btn-primary">Save details</button><button type="button" class="btn btn-light" data-act="del-match" style="margin-left:auto;color:var(--hot)">Delete match</button></div>
+    </form>`;
+}
+
+/* ===================== WIRING (after static render) ===================== */
+const WIRE = {
+  matches() {
+    const f = $("#newMatch");
+    if (f) f.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      if (d.homeId === d.awayId) return toast("Pick two different teams.", true);
+      await safe(addDoc(collection(db, "matches"), {
+        sport: d.sport, title: d.title.trim(), homeId: d.homeId, awayId: d.awayId, venue: d.venue.trim(),
+        kickoff: Timestamp.fromDate(new Date(d.kickoff)), status: "scheduled", homeScore: 0, awayScore: 0,
+        events: [], stats: {}, lineups: { home: [], away: [] }, motmCandidates: [], motmVotes: {}, motmOpen: false,
+        streamFree: !!d.streamFree, streamLive: false, halfLength: HALF[d.sport] ?? 45, createdAt: serverTimestamp()
+      }));
+      toast("Match created"); f.reset();
+    };
+    const ev = $("#evForm");
+    if (ev) ev.onsubmit = async (e) => {
+      e.preventDefault();
+      const m = match(editMatchId), d = Object.fromEntries(new FormData(ev));
+      const minute = d.min !== "" ? +d.min : parseInt(matchMinute(m)) || m.clockBase || 0;
+      const event = { id: uid36(), type: d.type, side: d.side, min: minute };
+      if (d.player) event.player = d.player;
+      if (d.assist) event.assist = d.assist;
+      if (d.text) event.text = d.text.trim();
+      if (d.type === "score") event.value = +d.value || 2;
+      const upd = { events: [...(m.events || []), event] };
+      const pts = d.type === "goal" || d.type === "own_goal" ? 1 : d.type === "score" ? event.value : 0;
+      if (pts) upd[d.side === "home" ? "homeScore" : "awayScore"] = increment(pts);
+      if (d.type === "yellow" || d.type === "red") {
+        const k = d.type === "yellow" ? "yellowCards" : "redCards", i = d.side === "home" ? 0 : 1;
+        const arr = [...(m.stats?.[k] || [0, 0])]; arr[i] = (+arr[i] || 0) + 1; upd[`stats.${k}`] = arr;
+      }
+      await safe(updateDoc(mref(m.id), upd));
+      ev.player.value = ev.assist.value = ev.min.value = ev.text.value = "";
+      toast("Event added");
+    };
+    const md = $("#mdForm");
+    if (md) md.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(md));
+      await safe(updateDoc(mref(editMatchId), { sport: d.sport, title: d.title.trim(), homeId: d.homeId, awayId: d.awayId, venue: d.venue.trim(), kickoff: Timestamp.fromDate(new Date(d.kickoff)), halfLength: +d.halfLength || 0, streamFree: !!d.streamFree }));
+      toast("Saved");
+    };
+  },
+  studio() { wireStudio(); },
+  teams() {
+    const f = $("#teamForm");
+    $("#teamReset").onclick = () => { f.reset(); f.id.value = ""; $("#teamFormTitle").textContent = "Add team"; };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector("button"); btn.disabled = true;
+      try {
+        const data = { name: f.name.value.trim(), short: f.short.value.trim().toUpperCase(), color: f.color.value, sports: $$("input[name=sports]:checked", f).map((x) => x.value) };
+        if (fileOf(f.logo)) data.logo = (await uploadToCloudinary(fileOf(f.logo), { type: "image", folder: "ssohis/teams" })).secure_url;
+        f.id.value ? await updateDoc(doc(db, "teams", f.id.value), data) : await addDoc(collection(db, "teams"), data);
+        toast("Team saved"); $("#teamReset").click();
+      } catch (err) { toast(err.message, true); }
+      btn.disabled = false;
+    };
+  },
+  players() {
+    const f = $("#playerForm");
+    $("#playerReset").onclick = () => { f.reset(); f.id.value = ""; $("#playerFormTitle").textContent = "Add player"; if (playerFilter !== "all") f.teamId.value = playerFilter; };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector("button"); btn.disabled = true;
+      try {
+        const data = { name: f.name.value.trim(), teamId: f.teamId.value, number: f.number.value === "" ? null : +f.number.value, position: f.position.value.trim().toUpperCase() };
+        if (fileOf(f.photo)) data.photo = (await uploadToCloudinary(fileOf(f.photo), { type: "image", folder: "ssohis/players" })).secure_url;
+        f.id.value ? await updateDoc(doc(db, "players", f.id.value), data) : await addDoc(collection(db, "players"), data);
+        toast("Player saved"); const keep = f.teamId.value; $("#playerReset").click(); f.teamId.value = keep; f.name.focus();
+      } catch (err) { toast(err.message, true); }
+      btn.disabled = false;
+    };
+  },
+  medals() {
+    const f = $("#medalForm");
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      await safe(addDoc(collection(db, "events"), { ...d, name: d.name.trim(), date: Timestamp.fromDate(new Date(d.date + "T12:00:00")), createdAt: serverTimestamp() }));
+      toast("Result saved — medal table updated"); f.name.value = f.goldName.value = f.result.value = "";
+    };
+  },
+  highlights() {
+    const f = $("#hlForm");
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $("#hlBtn"); btn.disabled = true;
+      try {
+        const up = await uploadToCloudinary(fileOf(f.video), { type: "video", folder: "ssohis/highlights", onProgress: (p) => ($("#hlProg").style.width = p + "%") });
+        let thumb = "";
+        if (fileOf(f.thumb)) thumb = (await uploadToCloudinary(fileOf(f.thumb), { type: "image", folder: "ssohis/highlights" })).secure_url;
+        await addDoc(collection(db, "highlights"), { title: f.title.value.trim(), matchId: f.matchId.value || null, videoUrl: up.secure_url, publicId: up.public_id, thumb, createdAt: serverTimestamp() });
+        toast("Highlight published"); f.reset(); $("#hlProg").style.width = "0";
+      } catch (err) { toast(err.message, true); }
+      btn.disabled = false;
+    };
+  },
+  banners() {
+    const f = $("#banForm");
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector("button"); btn.disabled = true;
+      try {
+        const up = await uploadToCloudinary(fileOf(f.image), { type: "image", folder: "ssohis/banners" });
+        const now = Date.now();
+        await addDoc(collection(db, "banners"), { brand: f.brand.value.trim(), link: f.link.value.trim(), imageUrl: up.secure_url, active: true, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + (+f.days.value || 3) * 864e5), createdAt: serverTimestamp() });
+        toast("Banner published"); f.reset();
+      } catch (err) { toast(err.message, true); }
+      btn.disabled = false;
+    };
+  },
+  users() {
+    const c = $("#coinForm");
+    c.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = c.email.value.trim().toLowerCase(), delta = Math.trunc(+c.delta.value);
+      if (!delta) return toast("Enter a coin amount.", true);
+      try {
+        const snap = await getDocs(query(collection(db, "users"), where("email", "==", email), limit(1)));
+        if (snap.empty) return toast("No user with that email (they must sign in on the site once).", true);
+        const u = snap.docs[0], bal = u.data().coins || 0, next = Math.max(0, bal + delta);
+        await updateDoc(u.ref, { coins: next, lastOp: "admin:" + Date.now() });
+        await addDoc(collection(db, "ledger"), { uid: u.id, email, delta: next - bal, reason: c.reason.value.trim(), by: curUser.email, at: serverTimestamp() });
+        toast(`Done. New balance: ${next} coins`); c.reset();
+      } catch (err) { toast(err.message, true); }
+    };
+  }
+};
+
+/* ===================== ACTIONS ===================== */
+async function periodAction(m, p) {
+  const half = m.halfLength ?? HALF[m.sport] ?? 45;
+  const cur = parseInt(matchMinute(m)) || m.clockBase || 0;
+  const map = {
+    kickoff: { status: "live", period: "1H", clockBase: 0, clockStartedAt: serverTimestamp(), clockRunning: true },
+    ht: { period: "HT", clockRunning: false, clockBase: half },
+    "2h": { status: "live", period: "2H", clockBase: half, clockStartedAt: serverTimestamp(), clockRunning: true },
+    pause: { clockRunning: false, clockBase: Math.max(0, cur - 1) },
+    resume: { status: "live", clockRunning: true, clockStartedAt: serverTimestamp(), period: m.period === "HT" ? "2H" : m.period || "1H" },
+    ft: { status: "ft", period: "FT", clockRunning: false },
+    reset: { status: "scheduled", period: null, clockRunning: false, clockBase: 0 }
+  };
+  if (p === "ft" && !confirm("End the match (full time)? Tables will update.")) return;
+  if (p === "reset" && !confirm("Reset to scheduled? Score and events stay.")) return;
+  await safe(updateDoc(mref(m.id), map[p]));
+}
+
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-act]"); if (!t || $("#adminApp").hidden || !document.body.classList.contains("admin-mode")) return;
+  const act = t.dataset.act, id = t.dataset.id;
+  const m = match(t.dataset.mid || editMatchId);
+  switch (act) {
+    case "control": editMatchId = id; show("matches"); break;
+    case "back": editMatchId = null; show("matches"); break;
+    case "to-studio": studioPick = id; show("studio"); break;
+    case "score": {
+      const k = t.dataset.side === "home" ? "homeScore" : "awayScore";
+      if (+t.dataset.d < 0 && !(m[k] > 0)) return;
+      await safe(updateDoc(mref(m.id), { [k]: increment(+t.dataset.d) }));
+      break;
+    }
+    case "period": await periodAction(m, t.dataset.p); break;
+    case "set-min": {
+      const v = +$(`#setMin-${t.dataset.mid}`).value;
+      if (!Number.isFinite(v)) return;
+      await safe(updateDoc(mref(m.id), { clockBase: Math.max(0, v - 1), clockStartedAt: serverTimestamp() }));
+      break;
+    }
+    case "del-ev": {
+      const ev = (m.events || []).find((x) => x.id === id); if (!ev || !confirm("Delete this event?")) return;
+      const upd = { events: m.events.filter((x) => x.id !== id) };
+      const pts = ev.type === "goal" || ev.type === "own_goal" ? 1 : ev.type === "score" ? +ev.value || 0 : 0;
+      if (pts) upd[ev.side === "home" ? "homeScore" : "awayScore"] = increment(-pts);
+      await safe(updateDoc(mref(m.id), upd));
+      break;
+    }
+    case "stat-step": {
+      const k = t.dataset.k, i = +t.dataset.i;
+      const arr = [...(m.stats?.[k] || [0, 0])].map(Number);
+      arr[i] = Math.max(0, (arr[i] || 0) + +t.dataset.d);
+      if (k === "possession") arr[1 - i] = Math.max(0, 100 - arr[i]);
+      await safe(updateDoc(mref(m.id), { [`stats.${k}`]: arr }));
+      break;
+    }
+    case "motm-toggle": await safe(updateDoc(mref(m.id), { motmOpen: !m.motmOpen })); break;
+    case "del-match":
+      if (confirm("Delete this match permanently?")) { await safe(deleteDoc(mref(editMatchId))); editMatchId = null; show("matches"); }
+      break;
+    case "del":
+      if (confirm("Delete permanently?")) { await safe(deleteDoc(doc(db, t.dataset.col, id))); toast("Deleted"); }
+      break;
+    case "edit-team": {
+      const tm = team(id), f = $("#teamForm");
+      f.id.value = id; f.name.value = tm.name || ""; f.short.value = tm.short || ""; f.color.value = tm.color || "#2a0f6b";
+      $$("input[name=sports]", f).forEach((c) => (c.checked = !tm.sports || tm.sports.includes(c.value)));
+      $("#teamFormTitle").textContent = "Edit " + tm.name; f.scrollIntoView({ behavior: "smooth" });
+      break;
+    }
+    case "edit-player": {
+      const p = player(id), f = $("#playerForm");
+      f.id.value = id; f.name.value = p.name || ""; f.teamId.value = p.teamId; f.number.value = p.number ?? ""; f.position.value = p.position || "";
+      $("#playerFormTitle").textContent = "Edit " + p.name; f.scrollIntoView({ behavior: "smooth" });
+      break;
+    }
+    case "pfilter": playerFilter = id; $$("[data-act=pfilter]").forEach((c) => c.classList.toggle("on", c.dataset.id === id)); refresh(); if (id !== "all") $("#playerForm").teamId.value = id; break;
+    case "ban-extend": {
+      const b = A.banners.find((x) => x.id === id);
+      const base = Math.max(Date.now(), toDate(b.endAt).getTime());
+      await safe(updateDoc(doc(db, "banners", id), { endAt: Timestamp.fromMillis(base + PRICES.bannerDays * 864e5), active: true }));
+      toast("Extended"); break;
+    }
+    case "ban-toggle": { const b = A.banners.find((x) => x.id === id); await safe(updateDoc(doc(db, "banners", id), { active: b.active === false })); break; }
+    case "pay-ok": await safe(updateDoc(doc(db, "payments", id), { verified: true, checkedBy: curUser.email })); toast("Marked as real"); break;
+    case "pay-bad": {
+      const p = A.payments.find((x) => x.id === id);
+      if (!p || !confirm(`Mark payment ${id} as FAKE? This removes the ${p.coins || 0} coins it gave and pulls any banner.`)) return;
+      if (p.coins) {
+        const us = await getDoc(doc(db, "users", p.uid));
+        const bal = us.data()?.coins || 0;
+        await safe(updateDoc(us.ref, { coins: Math.max(0, bal - p.coins), lastOp: "admin:" + Date.now() }));
+      }
+      if (p.purpose === "banner") await updateDoc(doc(db, "banners", id), { active: false }).catch(() => {});
+      await safe(updateDoc(doc(db, "payments", id), { flagged: true, checkedBy: curUser.email }));
+      toast("Payment flagged and reversed");
+      break;
+    }
+    case "reg-approve": {
+      const r = A.payments.find((x) => x.id === id)?.meta || {};
+      await safe(addDoc(collection(db, "teams"), { name: r.teamName, short: String(r.teamName || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase(), color: "#2a0f6b", sports: [r.sport] }));
+      await safe(updateDoc(doc(db, "payments", id), { approved: true }));
+      toast("Team created. Add their logo and players in Teams/Players.");
+      break;
+    }
+  }
+});
+document.addEventListener("change", async (e) => {
+  const t = e.target; if (!t.dataset?.act || !document.body.classList.contains("admin-mode")) return;
+  const m = match(editMatchId);
+  if (t.dataset.act === "stat" && m) {
+    const k = t.dataset.k, i = +t.dataset.i;
+    const arr = [...(m.stats?.[k] || [0, 0])].map(Number);
+    arr[i] = Math.max(0, +t.value || 0);
+    if (k === "possession") arr[1 - i] = Math.max(0, 100 - arr[i]);
+    await safe(updateDoc(mref(m.id), { [`stats.${k}`]: arr }));
+    t.blur();
+  }
+  if (t.dataset.act === "lineup" && m) {
+    const side = t.dataset.side;
+    const ids = $$(`[data-act=lineup][data-side=${side}]:checked`).map((x) => x.value);
+    await safe(updateDoc(mref(m.id), { [`lineups.${side}`]: ids }));
+  }
+  if (t.dataset.act === "motm-cand" && m) await safe(updateDoc(mref(m.id), { motmCandidates: $$("[data-act=motm-cand]:checked").map((x) => x.value) }));
+  if (t.dataset.act === "motm-winner" && m) await safe(updateDoc(mref(m.id), { motmWinner: t.value || null }));
+});
+
+/* ===================== LIVE STUDIO ===================== */
+let studioPick = null;
+const B = { stream: null, bc: null, matchId: null, facing: "environment", muted: false, quality: "med", maxViewers: 25, rec: null, chunks: [], clip: null, wake: null };
+
+function paintStudio() {
+  const live = !!B.bc;
+  const ov = $("#stOverlay"), pv = $("#stPreview");
+  if (pv && B.stream && pv.srcObject !== B.stream) pv.srcObject = B.stream;
+  if (pv) pv.classList.toggle("mirror", B.facing === "user");
+  if (ov) ov.hidden = !!B.stream;
+  if ($("#stBadge")) $("#stBadge").innerHTML = live ? `<span class="live-dot">ON AIR</span>` : "";
+  if ($("#stLive")) { $("#stLive").textContent = live ? "⏹ End stream" : "🔴 Go live"; $("#stLive").className = "btn " + (live ? "btn-dark" : "btn-hot"); }
+  if ($("#stCam")) $("#stCam").textContent = B.stream ? "📷 Restart camera" : "📷 Start camera";
+  if ($("#stMute")) $("#stMute").textContent = B.muted ? "🔇 Unmute" : "🎙️ Mute";
+  if ($("#stMatch")) $("#stMatch").disabled = live;
+  $("#onAir").hidden = !live;
+  if (live) $("#onAirMatch").textContent = mLabel(match(B.matchId) || {});
+}
+function paintViewers(n) {
+  $("#onAirViewers").textContent = n;
+  const v = $("#stViewers"); if (v) { v.hidden = !B.bc; v.textContent = `👁 ${n} watching`; }
+}
+
+async function listDevices() {
+  const devs = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+  const fill = (sel, kind, label) => {
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">${label}</option>` + devs.filter((d) => d.kind === kind).map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || `${kind} ${i + 1}`)}</option>`).join("");
+    sel.value = cur;
+  };
+  fill($("#stVideoDev"), "videoinput", "Default / back camera");
+  fill($("#stAudioDev"), "audioinput", "Default mic");
+}
+
+async function startCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) return toast("This browser can't access the camera. Use Chrome or Safari over HTTPS.", true);
+  const q = QUALITY[$("#stQuality")?.value || B.quality];
+  const vId = $("#stVideoDev")?.value, aId = $("#stAudioDev")?.value;
+  const constraints = {
+    video: { ...(vId ? { deviceId: { exact: vId } } : { facingMode: B.facing }), width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: 30, max: 30 } },
+    audio: { ...(aId ? { deviceId: { exact: aId } } : {}), echoCancellation: true, noiseSuppression: true }
+  };
+  try {
+    const s = await navigator.mediaDevices.getUserMedia(constraints);
+    s.getAudioTracks().forEach((t) => (t.enabled = !B.muted));
+    const old = B.stream;
+    B.stream = s;
+    if (B.bc) await B.bc.replaceStream(s);
+    old?.getTracks().forEach((t) => t.stop());
+    await listDevices();
+    paintStudio();
+  } catch (err) { toast("Camera error: " + err.message, true); }
+}
+
+async function goLive() {
+  const mid = $("#stMatch")?.value;
+  if (!mid) return toast("Pick a match first.", true);
+  if (!B.stream) await startCamera();
+  if (!B.stream) return;
+  B.matchId = mid;
+  B.quality = $("#stQuality").value; B.maxViewers = +$("#stMax").value || 25;
+  try {
+    B.bc = await startBroadcast({ matchId: mid, stream: B.stream, quality: B.quality, maxViewers: B.maxViewers, onViewers: paintViewers });
+    try { B.wake = await navigator.wakeLock?.request("screen"); } catch {}
+    toast("🔴 You're live!");
+  } catch (err) { toast("Could not go live: " + err.message, true); B.bc = null; }
+  paintStudio(); refresh();
+}
+async function endLive() {
+  if (!B.bc) return;
+  await B.bc.stop().catch(() => {});
+  B.bc = null; B.wake?.release?.(); B.wake = null;
+  paintStudio(); paintViewers(0); toast("Stream ended");
+}
+window.addEventListener("beforeunload", (e) => { if (B.bc) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", async () => { if (B.bc && document.visibilityState === "visible" && !B.wake) { try { B.wake = await navigator.wakeLock?.request("screen"); } catch {} } });
+
+function pickMime() {
+  const c = ["video/mp4;codecs=avc1,mp4a", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+  return c.find((x) => window.MediaRecorder?.isTypeSupported?.(x)) || "";
+}
+function toggleRecord() {
+  if (!B.stream) return toast("Start the camera first.", true);
+  if (B.rec) { B.rec.stop(); return; }
+  if (!window.MediaRecorder) return toast("Recording isn't supported in this browser.", true);
+  const mime = pickMime();
+  B.chunks = [];
+  B.rec = new MediaRecorder(B.stream, mime ? { mimeType: mime, videoBitsPerSecond: 2_500_000 } : undefined);
+  const started = Date.now();
+  const tick = setInterval(() => { const s = Math.round((Date.now() - started) / 1000); $("#recInfo") && ($("#recInfo").innerHTML = `<span class="rec">● REC ${s}s</span>`); }, 500);
+  B.rec.ondataavailable = (e) => e.data.size && B.chunks.push(e.data);
+  B.rec.onstop = () => {
+    clearInterval(tick);
+    const type = B.rec.mimeType || "video/webm";
+    B.clip = new Blob(B.chunks, { type });
+    B.rec = null;
+    $("#recBtn").textContent = "⏺ Record clip"; $("#recInfo").textContent = `Clip ready (${(B.clip.size / 1e6).toFixed(1)} MB)`;
+    $("#clipBox").hidden = false; $("#clipVideo").src = URL.createObjectURL(B.clip);
+  };
+  B.rec.start(1000);
+  $("#recBtn").textContent = "⏹ Stop recording";
+}
+async function uploadClip() {
+  if (!B.clip) return;
+  const title = $("#clipTitle").value.trim() || "Match moment";
+  const ext = B.clip.type.includes("mp4") ? "mp4" : "webm";
+  $("#clipUp").disabled = true;
+  try {
+    const up = await uploadToCloudinary(new File([B.clip], `clip-${Date.now()}.${ext}`, { type: B.clip.type }), { type: "video", folder: "ssohis/highlights", onProgress: (p) => ($("#clipProg").style.width = p + "%") });
+    // Cloudinary converts webm → mp4 on delivery so it plays on iPhones too
+    const url = up.secure_url.replace(/\.webm$/i, ".mp4");
+    await addDoc(collection(db, "highlights"), { title, matchId: B.matchId || $("#stMatch").value || null, videoUrl: url, publicId: up.public_id, thumb: "", createdAt: serverTimestamp() });
+    toast("Highlight published"); dropClip();
+  } catch (err) { toast(err.message, true); }
+  $("#clipUp").disabled = false;
+}
+function dropClip() { B.clip = null; $("#clipBox").hidden = true; $("#clipTitle").value = ""; $("#clipProg").style.width = "0"; $("#recInfo").textContent = ""; }
+
+function wireStudio() {
+  $("#stCam").onclick = startCamera;
+  $("#stFlip").onclick = () => { B.facing = B.facing === "environment" ? "user" : "environment"; $("#stVideoDev").value = ""; startCamera(); };
+  $("#stMute").onclick = () => { B.muted = !B.muted; B.stream?.getAudioTracks().forEach((t) => (t.enabled = !B.muted)); paintStudio(); };
+  $("#stLive").onclick = () => (B.bc ? confirm("End the live stream?") && endLive() : goLive());
+  $("#stQuality").onchange = (e) => { B.quality = e.target.value; B.bc?.setQuality(B.quality); };
+  $("#stVideoDev").onchange = $("#stAudioDev").onchange = () => B.stream && startCamera();
+  $("#stMatch").onchange = refresh;
+  $("#recBtn").onclick = toggleRecord;
+  $("#clipUp").onclick = uploadClip;
+  $("#clipDrop").onclick = dropClip;
+  if (B.rec) $("#recBtn").textContent = "⏹ Stop recording";
+  if (B.clip) { $("#clipBox").hidden = false; $("#clipVideo").src = URL.createObjectURL(B.clip); }
+  listDevices();
+  paintStudio();
+  if (B.bc) paintViewers(B.bc.viewers);
+}
+
+return { enterAdmin };
+})();
+
+document.body.classList.add("admin-mode");
+enterAdmin();
+  </script>
+</body>
+  </html>
