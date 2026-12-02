@@ -243,13 +243,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .motm-card.winner{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,61,.25)}
 
 /* banners */
-.ad-slot{position:relative;border-radius:var(--radius);overflow:hidden;background:#000;box-shadow:var(--shadow)}
-.ad-slot img{width:100%;aspect-ratio:3/1;object-fit:cover}
-.ad-slot .ad-tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:4px}
-.ad-slot .ad-name{position:absolute;bottom:0;left:0;right:0;padding:18px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700}
-.ad-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
-.ad-dots i{width:7px;height:7px;border-radius:50%;background:#cfcbe0}
-.ad-dots i.on{background:var(--brand-2)}
 .ad-empty{border:2px dashed #cfc9e6;border-radius:var(--radius);padding:22px;text-align:center;background:#fff}
 
 /* highlights */
@@ -325,6 +318,65 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .powered{display:inline-flex;align-items:center;gap:10px;background:#1a1a2e;border-radius:12px;padding:6px 12px 6px 14px}
 .powered small{font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.6)}
 .powered img{height:34px;width:auto;border-radius:6px}
+
+/* ---------- sponsor slot ---------- */
+.spons{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.spons-stage{position:relative}
+.sp{display:none;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:250px}
+.sp.on{display:grid;animation:spIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes spIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.sp-media{background:#0e0a26;position:relative;overflow:hidden;height:260px}
+.sp-media img,.sp-media video{width:100%;height:100%;object-fit:cover;display:block}
+.sp-media.portrait img{object-fit:contain}
+.sp-copy{padding:22px 26px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.sp-brand{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--brand-2)}
+.sp-copy h3{margin:0;font-size:clamp(18px,2.4vw,26px);line-height:1.15;overflow-wrap:anywhere}
+.sp-copy p{margin:0;color:var(--muted);overflow-wrap:anywhere}
+.sp-copy .btn{align-self:flex-start;margin-top:6px}
+.spons-foot{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#faf9fd;font-size:11px}
+.spons-tag{font-weight:800;letter-spacing:1px;color:var(--muted)}
+.spons-adv{margin-left:auto;color:var(--brand-2);font-weight:700}
+.ad-dots{display:flex;gap:6px;justify-content:center;margin:0 auto}
+.ad-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:#cfcbe0;cursor:pointer}
+.ad-dots button.on{background:var(--brand-2);width:20px;border-radius:6px;transition:width .3s}
+.spons.compact .sp{grid-template-columns:1fr;min-height:0}
+.spons.compact .sp-media{height:190px}
+.spons.compact .sp-copy{padding:14px 16px}
+@media(max-width:700px){.sp{grid-template-columns:1fr;min-height:0}.sp-media{height:210px}.sp-copy{padding:16px}}
+.spons.mini{background:transparent;border:0;box-shadow:none;color:#fff;height:100%;display:flex;flex-direction:column;border-radius:0}
+.spons.mini .spons-stage{flex:1;min-height:0}
+.spons.mini .sp{height:100%;min-height:0;grid-template-columns:1fr 1fr}
+.spons.mini .sp-media{height:100%}
+.spons.mini .sp-copy{padding:8px 14px;gap:4px}
+.spons.mini .sp-copy h3{font-size:clamp(13px,2.6vw,24px);color:#fff}
+.spons.mini .sp-copy p{color:#fff;opacity:.8;font-size:clamp(10px,1.6vw,14px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.spons.mini .sp-brand{color:var(--accent)}
+.spons.mini .spons-foot{background:transparent;border:0;padding:4px 10px;color:#fff}
+.spons.mini .spons-adv{color:var(--accent)}
+.spons.mini .sp-copy .btn{padding:4px 10px;font-size:12px}
+@media(max-width:700px){.spons.mini .sp{grid-template-columns:1fr 1fr}.spons.mini .sp-media{height:100%}.spons.mini .sp-copy p{display:none}}
+.player .overlay.ad{padding:0;display:block;background:#0e0a26;text-align:left}
+.player .overlay.ad>div{height:100%;display:flex;flex-direction:column}
+.adbreak-tag{background:var(--hot);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 12px}
+.brk-panel{margin-bottom:22px}
+.brk-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--hot);color:#fff;padding:8px 14px;border-radius:var(--radius) var(--radius) 0 0;font-size:13px}
+.brk-panel .spons{border-radius:0 0 var(--radius) var(--radius)}
+
+/* ---------- commentary & players ---------- */
+.comm{list-style:none;margin:0;padding:0}
+.comm li{display:grid;grid-template-columns:44px 28px minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start;line-height:1.45}
+.comm .cm-min{font-weight:800;color:var(--brand-2);text-align:right}
+.comm .cm-ic{text-align:center}
+.comm li.cm-goal,.comm li.cm-own_goal{background:linear-gradient(90deg,rgba(0,229,168,.12),transparent)}
+.comm li.cm-red{background:linear-gradient(90deg,rgba(255,45,111,.12),transparent)}
+.comm li.cm-period{background:#f4f3f8;border-radius:8px;padding:10px 8px}
+.plink{color:inherit;text-decoration:none;font-weight:600}.plink:hover{text-decoration:underline;color:var(--brand-2)}
+.pl-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,45%),1fr));gap:12px}
+.pstat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.pstat b{display:block;font-size:28px;color:var(--brand-2)}
+.pstat span{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.spons.mini .ad-dots button{background:rgba(255,255,255,.35)}.spons.mini .ad-dots button.on{background:var(--accent)}
 
 /* ---------- admin ---------- */
 /* Admin dashboard */
@@ -407,6 +459,8 @@ details.card[open] summary{border-bottom:1px solid var(--line)}
 
 .fb-status{background:#fff7e0;border:1px solid #ffd37a;color:#7a4b00;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .fb-status[hidden]{display:none}
+
+.ps-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 
   </style>
 </head>
@@ -646,8 +700,9 @@ function buildPayment(purpose, data) {
     if (!(packs >= 1 && packs <= 500)) throw new Error("Choose between 1 and 500 packs.");
     amount = packs * PRICES.nairaPerCoinPack; coins = packs * PRICES.coinsPerPack;
   } else if (purpose === "banner") {
-    if (!data.brand || !data.imageUrl) throw new Error("Brand name and image are required.");
-    amount = PRICES.bannerNaira; meta = { brand: String(data.brand).slice(0, 60), link: String(data.link || "").slice(0, 300), imageUrl: data.imageUrl };
+    if (!data.brand || !(data.imageUrl || data.videoUrl)) throw new Error("Brand name and a picture or video are required.");
+    amount = PRICES.bannerNaira;
+    meta = { brand: String(data.brand).slice(0, 60), title: String(data.title || "").slice(0, 60), text: String(data.text || "").slice(0, 140), link: String(data.link || "").slice(0, 300), imageUrl: data.imageUrl || "", videoUrl: data.videoUrl || "", htOk: true };
   } else if (purpose === "donation") {
     amount = Math.floor(+data.amount);
     if (!(amount >= 100)) throw new Error("Minimum donation is ₦100.");
@@ -790,7 +845,7 @@ return { fs, authApi, toast, matchMs, matchMinute, matchClock, uploadToCloudinar
 })();
 
 /* ======================= stats ======================= */
-const { standings, medalTable, leaders, motmWinner, teamTotals, STAT_LABELS, SPORT_STATS } = await (async () => {
+const { standings, medalTable, leaders, motmWinner, teamTotals, commentary, playerMatchStats, playedIn, playerTotals, STAT_LABELS, SPORT_STATS, ordinal, PLAYER_STATS, PLAYER_LABELS, PLAYER_SHORT } = await (async () => {
 // Pure computations: standings, leaders, medal table. Everything derives from match events,
 // so admins only ever enter what happened — tables and stats update automatically.
 
@@ -882,7 +937,119 @@ const SPORT_STATS = {
   athletics: []
 };
 
-return { standings, medalTable, leaders, motmWinner, teamTotals, STAT_LABELS, SPORT_STATS };
+/* ---------------- automatic commentary ---------------- */
+const ordinal = (n) => { n = Math.round(+n) || 0; const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const minTxt = (e) => (e.min == null || e.min === "" ? "" : ` in the ${ordinal(e.min)} minute`);
+const byMin = (a, b) => (a.min || 0) - (b.min || 0);
+
+/** Turns match events into football-style commentary lines, oldest first.
+ *  Returns [{id, min, type, side, icon, html (escaped, with <b>), text (plain)}] */
+function commentary(m, teamOf, playerOf, esc = (s) => s) {
+  const evs = (m.events || []).map((e, i) => ({ e, i })).sort((a, b) => byMin(a.e, b.e) || a.i - b.i).map((x) => x.e);
+  const tm = (side) => teamOf(side === "home" ? m.homeId : m.awayId);
+  const out = [];
+  let h = 0, a = 0;
+  const push = (e, icon, parts) => out.push({
+    id: e.id, min: e.min, type: e.type, side: e.side, icon,
+    html: parts.map((p) => (typeof p === "string" ? esc(p) : `<b>${esc(p.b)}</b>`)).join(""),
+    text: parts.map((p) => (typeof p === "string" ? p : p.b)).join("")
+  });
+  const pn = (id, side) => (id ? playerOf(id).name : `A ${tm(side).name} player`);
+  const score = () => `${tm("home").name} ${h}-${a} ${tm("away").name}`;
+  evs.forEach((e) => {
+    const T = tm(e.side || "home"), other = tm(e.side === "home" ? "away" : "home");
+    const who = pn(e.player, e.side);
+    if (e.type === "period") {
+      const half = m.halfLength ?? 45;
+      const map = {
+        kickoff: ["▶️", [{ b: "Kick-off!" }, ` ${tm("home").name} get the match under way against ${tm("away").name}.`]],
+        ht: ["⏸", [{ b: "Half-time." }, ` ${score()}.`]],
+        "2h": ["▶️", [{ b: "Second half under way." }, ` ${score()}.`]],
+        ft: ["🏁", [{ b: "Full-time." }, ` ${h === a ? `It ends all square, ${score()}.` : `${(h > a ? tm("home") : tm("away")).name} win ${Math.max(h, a)}-${Math.min(h, a)}.`}`]]
+      };
+      const r = map[e.p]; if (r) push(e, r[0], r[1]);
+      return;
+    }
+    if (e.type === "goal") {
+      e.side === "home" ? h++ : a++;
+      push(e, "⚽", [{ b: "GOAL!" }, ` ${score()}. `, { b: who }, ` (${T.name}) scores${minTxt(e)}.`, ...(e.assist ? [` Assisted by `, { b: pn(e.assist, e.side) }, `.`] : [])]);
+    } else if (e.type === "own_goal") {
+      e.side === "home" ? h++ : a++;
+      push(e, "⚽", [{ b: "Own goal!" }, ` `, { b: e.player ? who : `A ${other.name} player` }, ` (${other.name}) turns the ball into his own net${minTxt(e)}. ${score()}.`]);
+    } else if (e.type === "yellow") {
+      push(e, "🟨", [{ b: "Yellow card." }, ` `, { b: who }, ` (${T.name}) is booked${minTxt(e)}.`]);
+    } else if (e.type === "red") {
+      push(e, "🟥", [{ b: "Red card!" }, ` `, { b: who }, ` (${T.name}) is sent off${minTxt(e)}.${m.sport === "football" ? ` ${T.name} are down to ten men.` : ""}`]);
+    } else if (e.type === "sub") {
+      push(e, "🔁", [{ b: `Substitution, ${T.name}.` }, ` `, { b: e.assist ? pn(e.assist, e.side) : "A substitute" }, ` comes on${e.player ? " for " : ""}`, ...(e.player ? [{ b: who }] : []), `${minTxt(e)}.`]);
+    } else if (e.type === "score") {
+      const v = +e.value || 1;
+      e.side === "home" ? (h += v) : (a += v);
+      push(e, m.sport === "basketball" ? "🏀" : "🔵", [{ b: who }, ` (${T.name}) scores ${v} point${v > 1 ? "s" : ""}${minTxt(e)}. ${score()}.`]);
+    } else if (e.type === "note") {
+      push(e, "📝", [...(e.player ? [{ b: who }, ` (${T.name}) `] : []), e.text || ""]);
+    }
+  });
+  return out;
+}
+
+/* ---------------- per-player statistics ---------------- */
+const PLAYER_STATS = {
+  football: ["shots", "shotsOnTarget", "passes", "passesCompleted", "tackles", "interceptions", "clearances", "foulsCommitted", "foulsWon", "offsides", "saves"],
+  basketball: ["rebounds", "assists", "steals", "blocks", "turnovers", "fouls"],
+  volleyball: ["kills", "aces", "blocks", "digs", "errors"],
+  indoor: [], athletics: []
+};
+const PLAYER_LABELS = {
+  shots: "Shots", shotsOnTarget: "On target", passes: "Passes", passesCompleted: "Passes completed", tackles: "Tackles", interceptions: "Interceptions",
+  clearances: "Clearances", foulsCommitted: "Fouls committed", foulsWon: "Fouls won", offsides: "Offsides", saves: "Saves",
+  rebounds: "Rebounds", assists: "Assists", steals: "Steals", blocks: "Blocks", turnovers: "Turnovers", fouls: "Fouls",
+  kills: "Kills", aces: "Aces", digs: "Digs", errors: "Errors",
+  goals: "Goals", points: "Points", yellow: "Yellow cards", red: "Red cards", minutes: "Minutes"
+};
+const PLAYER_SHORT = {
+  shots: "SH", shotsOnTarget: "SOT", passes: "PAS", passesCompleted: "PC", tackles: "TKL", interceptions: "INT", clearances: "CLR",
+  foulsCommitted: "FC", foulsWon: "FW", offsides: "OFF", saves: "SAV", rebounds: "REB", assists: "AST", steals: "STL", blocks: "BLK",
+  turnovers: "TO", fouls: "PF", kills: "K", aces: "ACE", digs: "DIG", errors: "ERR", goals: "G", points: "PTS", yellow: "YC", red: "RC"
+};
+/** Derived (from events) + entered stats for one player in one match. */
+function playerMatchStats(m, pid) {
+  const s = { ...(m.playerStats?.[pid] || {}) };
+  let goals = 0, assists = 0, yellow = 0, red = 0, points = 0, own = 0;
+  (m.events || []).forEach((e) => {
+    if (e.type === "goal" && e.player === pid) goals++;
+    if (e.type === "own_goal" && e.player === pid) own++;
+    if (e.type === "goal" && e.assist === pid && m.sport !== "basketball") assists++;
+    if (e.type === "yellow" && e.player === pid) yellow++;
+    if (e.type === "red" && e.player === pid) red++;
+    if (e.type === "score" && e.player === pid) points += +e.value || 1;
+  });
+  if (goals) s.goals = goals;
+  if (own) s.ownGoals = own;
+  if (assists) s.assists = (s.assists || 0) + assists;
+  if (yellow) s.yellow = yellow;
+  if (red) s.red = red;
+  if (points) s.points = points;
+  return s;
+}
+/** Did this player feature in the match (lineup, events or entered stats)? */
+function playedIn(m, pid) {
+  return !!(m.lineups?.home?.includes(pid) || m.lineups?.away?.includes(pid) || m.playerStats?.[pid] ||
+    (m.events || []).some((e) => e.player === pid || e.assist === pid));
+}
+/** Totals across matches for the player profile. */
+function playerTotals(matches, pid) {
+  const tot = {}, log = [];
+  matches.filter((m) => m.status !== "scheduled" && playedIn(m, pid)).forEach((m) => {
+    const s = playerMatchStats(m, pid);
+    Object.entries(s).forEach(([k, v]) => (tot[k] = (tot[k] || 0) + (+v || 0)));
+    log.push({ m, s });
+  });
+  tot.apps = log.length;
+  return { tot, log };
+}
+
+return { standings, medalTable, leaders, motmWinner, teamTotals, commentary, playerMatchStats, playedIn, playerTotals, STAT_LABELS, SPORT_STATS, ordinal, PLAYER_STATS, PLAYER_LABELS, PLAYER_SHORT };
 })();
 
 /* ======================= live streaming (WebRTC) ======================= */
@@ -1085,6 +1252,7 @@ const team = (id) => A.teams.find((t) => t.id === id) || { name: "TBD", short: "
 const player = (id) => A.players.find((p) => p.id === id) || { name: "Unknown" };
 const match = (id) => A.matches.find((m) => m.id === id);
 const mref = (id) => doc(db, "matches", id);
+let psSel = null;
 const uid36 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const HALF = { football: 45, basketball: 20, volleyball: 0, indoor: 0, athletics: 0 };
 const safe = (p) => p.catch((e) => { toast(e.message, true); throw e; });
@@ -1221,8 +1389,8 @@ const DYN = {
   mcEvents() {
     const m = match(editMatchId); if (!m) return "";
     const ev = (m.events || []).slice().sort((a, b) => (b.min || 0) - (a.min || 0));
-    const icon = { goal: "⚽", own_goal: "⚽OG", yellow: "🟨", red: "🟥", score: "🏀", sub: "🔁", note: "📝" };
-    return ev.length ? `<ul class="alist">${ev.map((e) => `<li><b style="width:40px">${e.min ?? ""}'</b><span class="grow">${icon[e.type] || ""} ${esc(e.player ? player(e.player).name : "")} ${e.type === "score" ? "+" + e.value : ""} ${e.assist ? `<small class="muted">(ast ${esc(player(e.assist).name)})</small>` : ""} ${esc(e.text || "")} <small class="muted">· ${esc(team(e.side === "home" ? m.homeId : m.awayId).short)}</small></span><button class="btn btn-sm btn-light" data-act="del-ev" data-id="${esc(e.id)}">Delete</button></li>`).join("")}</ul>` : `<div class="empty small">No events yet.</div>`;
+    const icon = { goal: "⚽", own_goal: "⚽OG", yellow: "🟨", red: "🟥", score: "🏀", sub: "🔁", note: "📝", period: "⏱" };
+    return ev.length ? `<ul class="alist">${ev.map((e) => `<li><b style="width:40px">${e.min ?? ""}'</b><span class="grow">${icon[e.type] || ""} ${esc(e.player ? player(e.player).name : "")} ${e.type === "score" ? "+" + e.value : ""} ${e.assist ? `<small class="muted">(ast ${esc(player(e.assist).name)})</small>` : ""} ${e.type === "period" ? esc({ kickoff: "Kick-off", ht: "Half-time", "2h": "Second half", ft: "Full-time" }[e.p] || "") : esc(e.text || "")} ${e.side ? `<small class="muted">· ${esc(team(e.side === "home" ? m.homeId : m.awayId).short)}</small>` : ""}</span><button class="btn btn-sm btn-light" data-act="del-ev" data-id="${esc(e.id)}">Delete</button></li>`).join("")}</ul>` : `<div class="empty small">No events yet.</div>`;
   },
   mcStats() {
     const m = match(editMatchId); if (!m) return "";
@@ -1231,6 +1399,18 @@ const DYN = {
     const num = (k, i) => `<div class="num-ctl"><button data-act="stat-step" data-k="${k}" data-i="${i}" data-d="-1">−</button><input type="number" min="0" value="${m.stats?.[k]?.[i] ?? 0}" data-act="stat" data-k="${k}" data-i="${i}"><button data-act="stat-step" data-k="${k}" data-i="${i}" data-d="1">+</button></div>`;
     return `<div class="stat-edit"><b>${esc(team(m.homeId).short)}</b><span></span><b>${esc(team(m.awayId).short)}</b></div>` +
       keys.map((k) => `<div class="stat-edit">${num(k, 0)}<label>${STAT_LABELS[k] || k}</label>${num(k, 1)}</div>`).join("");
+  },
+  mcPlayers() {
+    const m = match(editMatchId); if (!m) return "";
+    const keys = PLAYER_STATS[m.sport] || [];
+    if (!keys.length) return `<div class="empty small">No player stats for this sport. Goals and cards still show from events.</div>`;
+    const pool = A.players.filter((p) => p.teamId === m.homeId || p.teamId === m.awayId);
+    if (!pool.length) return `<div class="empty small">Add players first.</div>`;
+    if (!pool.find((p) => p.id === psSel)) psSel = pool[0].id;
+    const s = m.playerStats?.[psSel] || {};
+    return `<label class="field"><span>Player</span><select data-act="ps-pick">${pool.map((p) => `<option value="${esc(p.id)}" ${p.id === psSel ? "selected" : ""}>${esc(team(p.teamId).short)} · ${esc(p.number ?? "")} ${esc(p.name)}</option>`).join("")}</select></label>
+      ${keys.map((k) => `<div class="ps-row"><label>${PLAYER_LABELS[k] || k}</label><div class="num-ctl"><button data-act="ps-step" data-k="${k}" data-d="-1">−</button><input type="number" min="0" value="${s[k] ?? 0}" data-act="ps" data-k="${k}"><button data-act="ps-step" data-k="${k}" data-d="1">+</button></div></div>`).join("")}
+      <p class="small muted" style="margin-bottom:0">Goals, assists and cards come automatically from events.</p>`;
   },
   mcLineups() {
     const m = match(editMatchId); if (!m) return "";
@@ -1270,8 +1450,8 @@ const DYN = {
     const now = new Date();
     return A.banners.length ? `<ul class="alist">${A.banners.map((b) => {
       const st = toDate(b.endAt) < now ? "expired" : b.active === false ? "paused" : "active";
-      return `<li><img class="thumb" src="${esc(cld(b.imageUrl, "w_240,h_80,c_fill"))}" alt=""><span class="grow"><b>${esc(b.brand)}</b> <span class="status ${st}">${st}</span><br><small class="muted">Ends ${fmtShort(b.endAt)} ${fmtTime(b.endAt)} · ${b.txRef ? "Paid" : "Added by admin"}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener">link</a>` : ""}</small></span>
-        <span class="acts"><button class="btn btn-sm btn-light" data-act="ban-extend" data-id="${esc(b.id)}">+${PRICES.bannerDays} days</button>${st !== "expired" ? `<button class="btn btn-sm btn-light" data-act="ban-toggle" data-id="${esc(b.id)}">${st === "paused" ? "Resume" : "Pause"}</button>` : ""}<button class="btn btn-sm btn-light" data-act="del" data-col="banners" data-id="${esc(b.id)}">Delete</button></span></li>`;
+      return `<li><img class="thumb" src="${esc(b.videoUrl ? videoPoster(b.videoUrl) : cld(b.imageUrl, "w_240,h_80,c_fill"))}" alt=""><span class="grow"><b>${esc(b.brand)}</b> <span class="status ${st}">${st}</span>${b.videoUrl ? " 🎬" : ""}${b.htOk === false ? " <small class=\"muted\">(no ad breaks)</small>" : ""}<br><small class="muted">Ends ${fmtShort(b.endAt)} ${fmtTime(b.endAt)} · ${b.txRef ? "Paid" : "Added by admin"}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener">link</a>` : ""}</small></span>
+        <span class="acts"><button class="btn btn-sm btn-light" data-act="ban-ht" data-id="${esc(b.id)}">${b.htOk === false ? "Allow in ad breaks" : "Hide from ad breaks"}</button><button class="btn btn-sm btn-light" data-act="ban-extend" data-id="${esc(b.id)}">+${PRICES.bannerDays} days</button>${st !== "expired" ? `<button class="btn btn-sm btn-light" data-act="ban-toggle" data-id="${esc(b.id)}">${st === "paused" ? "Resume" : "Pause"}</button>` : ""}<button class="btn btn-sm btn-light" data-act="del" data-col="banners" data-id="${esc(b.id)}">Delete</button></span></li>`;
     }).join("")}</ul>` : `<div class="empty">No banners yet.</div>`;
   },
   moneyKpis() {
@@ -1311,6 +1491,7 @@ function scoreboard(m, compact = false) {
     </div>
     <div class="periods">
       ${P("kickoff", "▶ Kick off", "btn-primary")}${P("ht", "Half-time")}${P("2h", "▶ 2nd half")}${P("pause", "⏸ Pause clock")}${P("resume", "⏯ Resume clock")}${P("ft", "🏁 Full time", "btn-hot")}
+      <button class="btn btn-sm ${m.adBreak ? "btn-hot" : "btn-light"}" data-act="adbreak" data-mid="${esc(m.id)}">📺 Ads time: ${m.adBreak ? "ON (tap to stop)" : "OFF"}</button>
       ${compact ? "" : P("reset", "Reset to scheduled")}
       <span class="num-ctl" style="margin-left:auto"><input type="number" min="0" placeholder="min" id="setMin-${esc(m.id)}"><button class="btn btn-sm btn-light" style="width:auto;padding:0 10px" data-act="set-min" data-mid="${esc(m.id)}">Set clock</button></span>
     </div>`;
@@ -1436,7 +1617,9 @@ const TABS = {
       <div class="row"><label class="field"><span>Brand</span><input name="brand" required maxlength="60"></label>
       <label class="field"><span>Link</span><input name="link" type="url" placeholder="https://"></label>
       <label class="field" style="max-width:120px"><span>Days</span><input name="days" type="number" min="1" max="60" value="${PRICES.bannerDays}"></label></div>
-      <label class="field"><span>Image (1200×400)</span><input name="image" type="file" accept="image/*" required></label>
+      <div class="row"><label class="field"><span>Headline</span><input name="title" maxlength="60"></label><label class="field"><span>Message (shown beside the picture)</span><input name="text" maxlength="140"></label></div>
+      <label class="field"><span>Picture or short video (video plays without sound)</span><input name="image" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" required></label>
+      <label class="small"><input type="checkbox" name="htOk" checked> Also show during half-time ad breaks</label><br><br>
       <button class="btn btn-primary">Publish banner</button></form></details>
     <div class="card" data-dyn="bannersList"></div>`,
 
@@ -1475,6 +1658,7 @@ function matchControl(m) {
       <div class="card card-pad"><h3>Team stats</h3><div data-dyn="mcStats" data-keep-focus></div></div>
       <div class="card card-pad"><h3>Man of the Match</h3><div data-dyn="mcMotm"></div></div>
     </div>
+    <div class="card card-pad" style="margin-top:16px"><h3>Player stats</h3><div data-dyn="mcPlayers" data-keep-focus></div></div>
     <div class="card card-pad" style="margin-top:16px"><h3>Line-ups</h3><div data-dyn="mcLineups"></div></div>
     <form class="card card-pad" id="mdForm" style="margin-top:16px"><h3>Match details</h3>
       <div class="row"><label class="field"><span>Sport</span><select name="sport">${sportOpts(m.sport)}</select></label><label class="field"><span>Title</span><input name="title" value="${esc(m.title || "")}" maxlength="60"></label></div>
@@ -1591,9 +1775,10 @@ const WIRE = {
       e.preventDefault();
       const btn = f.querySelector("button"); btn.disabled = true;
       try {
-        const up = await uploadToCloudinary(fileOf(f.image), { type: "image", folder: "ssohis/banners" });
+        const file = fileOf(f.image), isVid = file.type.startsWith("video");
+        const up = await uploadToCloudinary(file, { type: isVid ? "video" : "image", folder: "ssohis/banners" });
         const now = Date.now();
-        await addDoc(collection(db, "banners"), { brand: f.brand.value.trim(), link: f.link.value.trim(), imageUrl: up.secure_url, active: true, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + (+f.days.value || 3) * 864e5), createdAt: serverTimestamp() });
+        await addDoc(collection(db, "banners"), { brand: f.brand.value.trim(), title: f.title.value.trim(), text: f.text.value.trim(), htOk: f.htOk.checked, link: f.link.value.trim(), imageUrl: isVid ? "" : up.secure_url, videoUrl: isVid ? up.secure_url : "", active: true, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + (+f.days.value || 3) * 864e5), createdAt: serverTimestamp() });
         toast("Banner published"); f.reset();
       } catch (err) { toast(err.message, true); }
       btn.disabled = false;
@@ -1635,7 +1820,13 @@ async function periodAction(m, p) {
   if (p === "pause" && !m.clockRunning) return toast("Clock is already paused.", true);
   if (p === "ft" && !confirm("End the match (full time)? Tables will update.")) return;
   if (p === "reset" && !confirm("Reset to scheduled? Score and events stay.")) return;
-  await safe(updateDoc(mref(m.id), map[p]));
+  const upd = { ...map[p] };
+  if (p === "ht") upd.adBreak = true;
+  if (["2h", "ft", "reset"].includes(p)) upd.adBreak = false;
+  const pmin = { kickoff: 0, ht: half, "2h": half, ft: Math.max(1, Math.ceil(matchMs(m) / 60000)) }[p];
+  if (pmin !== undefined) upd.events = [...(m.events || []), { id: uid36(), type: "period", p, min: pmin }];
+  if (p === "reset") upd.events = (m.events || []).filter((e) => e.type !== "period");
+  await safe(updateDoc(mref(m.id), upd));
   toast({ kickoff: "Kick-off!", ht: "Half-time: clock stopped", "2h": "Second half started", pause: "⏸ Clock paused", resume: "▶ Clock running", ft: "Full time", reset: "Reset" }[p]);
 }
 
@@ -1676,6 +1867,14 @@ document.addEventListener("click", async (e) => {
       await safe(updateDoc(mref(m.id), { [`stats.${k}`]: arr }));
       break;
     }
+    case "adbreak": await safe(updateDoc(mref(m.id), { adBreak: !m.adBreak })); toast(m.adBreak ? "Ad break ended" : "📺 Ad break started"); break;
+    case "ps-step": {
+      if (!psSel) return;
+      const k = t.dataset.k, cur = +(m.playerStats?.[psSel]?.[k] || 0);
+      await safe(updateDoc(mref(m.id), { [`playerStats.${psSel}.${k}`]: Math.max(0, cur + +t.dataset.d) }));
+      break;
+    }
+    case "ban-ht": { const b = A.banners.find((x) => x.id === id); await safe(updateDoc(doc(db, "banners", id), { htOk: b.htOk === false })); break; }
     case "motm-toggle": await safe(updateDoc(mref(m.id), { motmOpen: !m.motmOpen })); break;
     case "del-match":
       if (confirm("Delete this match permanently?")) { await safe(deleteDoc(mref(editMatchId))); editMatchId = null; show("matches"); }
@@ -1736,6 +1935,11 @@ document.addEventListener("change", async (e) => {
     arr[i] = Math.max(0, +t.value || 0);
     if (k === "possession") arr[1 - i] = Math.max(0, 100 - arr[i]);
     await safe(updateDoc(mref(m.id), { [`stats.${k}`]: arr }));
+    t.blur();
+  }
+  if (t.dataset.act === "ps-pick") { psSel = t.value; t.blur(); refresh(); }
+  if (t.dataset.act === "ps" && m && psSel) {
+    await safe(updateDoc(mref(m.id), { [`playerStats.${psSel}.${t.dataset.k}`]: Math.max(0, Math.floor(+t.value || 0)) }));
     t.blur();
   }
   if (t.dataset.act === "lineup" && m) {
