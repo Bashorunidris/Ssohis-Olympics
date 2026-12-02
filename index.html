@@ -318,6 +318,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
   .motm-grid{grid-template-columns:repeat(2,1fr)}
 }
 
+.pay-bar{background:#fff3c4;color:#5c3d00;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-size:14px;font-weight:600;position:sticky;top:0;z-index:45}
+.pay-bar[hidden]{display:none}
+
   </style>
 </head>
 <body>
@@ -349,6 +352,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
       </div>
     </div>
   </header>
+
+  <div id="payBar" class="pay-bar" hidden></div>
 
   <main id="view" class="view" tabindex="-1"></main>
 
@@ -415,7 +420,7 @@ const CLOUDINARY = {
 };
 
 // Flutterwave PUBLIC key only (starts with FLWPUBK). Never paste the SECRET key here.
-const FLW_PUBLIC_KEY = "FLWPUBK_TEST-xxxxxxxxxxxxxxxx-X";
+const FLW_PUBLIC_KEY = "FLWPUBK-5000677a0e4e7d4c4759f83d112397b0-X";
 
 // Who can open #/admin. Add the same emails in firestore.rules → isAdmin()
 const ADMIN_EMAILS = ["bashorunidris01@gmail.com"];
@@ -453,7 +458,7 @@ const SPORTS = {
 };
 
 /* ======================= firebase + payments ======================= */
-const { fs, authApi, toast, matchMinute, uploadToCloudinary, cld, pay, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, app, auth, db } = await (async () => {
+const { fs, authApi, toast, matchMinute, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db } = await (async () => {
 // Firebase init + shared helpers (used by both the public site and admin)
 const NO_CONFIG = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_");
 
@@ -537,41 +542,32 @@ function cld(url, t) {
 /** Poster image for a Cloudinary video */
 const videoPoster = (url) => url ? cld(url, "so_2,w_640,h_360,c_fill").replace(/\.(mp4|webm|mov|mkv)$/i, ".jpg") : "";
 
-/* ---------------- Flutterwave + coins (Firestore only, no server) ----------------
-   Every write below is checked by firestore.rules: amounts, coin maths and
-   "one payment = one credit" are enforced there, not just here. */
-function openCheckout({ amount, user, title, description }) {
-  if (NO_CONFIG) throw new Error("Add your Firebase config first.");
-  if (!user) throw new Error("Please sign in first.");
-  if (typeof window.FlutterwaveCheckout !== "function") throw new Error("Payment library failed to load. Check your connection and refresh.");
-  const txRef = "SSO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-  return new Promise((resolve, reject) => {
-    let done = false;
-    const modal = window.FlutterwaveCheckout({
-      public_key: FLW_PUBLIC_KEY,
-      tx_ref: txRef,
-      amount,
-      currency: "NGN",
-      payment_options: "card,banktransfer,ussd,account",
-      customer: { email: user.email, name: user.displayName || user.email },
-      customizations: { title: title || "SSOHIS Olympics", description: description || "", logo: "" },
-      callback: (resp) => {
-        done = true;
-        try { modal?.close?.(); } catch {}
-        const ok = ["successful", "completed"].includes(resp?.status) && String(resp?.tx_ref) === txRef && Number(resp?.amount) >= amount && (resp?.currency || "NGN") === "NGN";
-        ok ? resolve({ ...resp, txRef }) : reject(new Error("Payment was not completed."));
-      },
-      onclose: () => { if (!done) reject(new Error("Payment cancelled.")); }
-    });
-  });
+/* ---------------- Flutterwave (client-side inline checkout) ----------------
+   Bank transfer / USSD often means leaving the browser for a bank app. To survive that:
+   • the payment is saved on this device BEFORE checkout opens (localStorage)
+   • the screen is kept awake and the tab warns before closing while checkout is open
+   • Flutterwave sends the browser back here (redirect_url) when payment completes,
+     even if the page reloaded while the person was in their bank app
+   • if checkout was closed early, a "Resume payment" bar lets them finish with the same reference */
+const PENDING_KEY = "ssohis_pending_pay";
+const loadPending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); } catch { return null; } };
+const savePending = (p) => { try { p ? localStorage.setItem(PENDING_KEY, JSON.stringify(p)) : localStorage.removeItem(PENDING_KEY); } catch {} };
+function getPendingPayment(user) {
+  const p = loadPending();
+  if (!p) return null;
+  if (Date.now() - p.at > 2 * 864e5) { savePending(null); return null; }
+  return !user || p.uid === user.uid ? p : null;
 }
+const forgetPendingPayment = () => savePending(null);
 
-/**
- * purpose: "coins" | "banner" | "donation" | "registration"
- * The amount comes from PRICES here and is re-checked by the rules.
- */
-async function pay({ purpose, data = {}, user, title, description }) {
-  const { doc, writeBatch, serverTimestamp, increment, Timestamp } = fs;
+let wake = null, guarding = false;
+const keepAwake = () => navigator.wakeLock?.request("screen").then((w) => (wake = w)).catch(() => {});
+function guardOn() { guarding = true; keepAwake(); }
+function guardOff() { guarding = false; wake?.release?.().catch?.(() => {}); wake = null; }
+window.addEventListener("beforeunload", (e) => { if (guarding) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (guarding && document.visibilityState === "visible" && !wake) keepAwake(); });
+
+function buildPayment(purpose, data) {
   let amount, coins = 0, meta = {};
   if (purpose === "coins") {
     const packs = Math.floor(+data.packs);
@@ -586,27 +582,99 @@ async function pay({ purpose, data = {}, user, title, description }) {
     meta = { note: String(data.note || "").slice(0, 140) };
   } else if (purpose === "registration") {
     amount = PRICES.registrationNaira;
-    meta = { teamName: String(data.teamName).slice(0, 60), captain: String(data.captain).slice(0, 60), phone: String(data.phone).slice(0, 20), sport: data.sport };
+    meta = { teamName: String(data.teamName || "").slice(0, 60), captain: String(data.captain || "").slice(0, 60), phone: String(data.phone || "").slice(0, 20), sport: data.sport };
   } else throw new Error("Unknown payment type.");
+  return { amount, coins, meta };
+}
 
-  const r = await openCheckout({ amount, user, title, description });
-  const id = String(r.transaction_id);
+/** Save the paid record to Firestore (payment doc + coins / banner). Safe to call twice. */
+async function fulfil(p, transactionId, user) {
+  const { doc, getDoc, writeBatch, serverTimestamp, increment, Timestamp } = fs;
+  const id = String(transactionId);
+  if (!/^\d{4,20}$/.test(id)) throw new Error("Invalid transaction ID from Flutterwave.");
   const b = writeBatch(db);
   b.set(doc(db, "payments", id), {
-    uid: user.uid, email: user.email || "", name: user.displayName || "", purpose, amount, coins, meta,
-    txRef: r.txRef, flwRef: r.flw_ref || "", status: "successful", verified: false, createdAt: serverTimestamp()
+    uid: user.uid, email: user.email || "", name: user.displayName || "", purpose: p.purpose, amount: p.amount, coins: p.coins, meta: p.meta,
+    txRef: p.txRef, status: "successful", verified: false, createdAt: serverTimestamp()
   });
-  if (purpose === "coins") b.update(doc(db, "users", user.uid), { coins: increment(coins), lastOp: "pay:" + id });
-  if (purpose === "banner") {
+  if (p.purpose === "coins") b.update(doc(db, "users", user.uid), { coins: increment(p.coins), lastOp: "pay:" + id });
+  if (p.purpose === "banner") {
     const now = Date.now();
-    b.set(doc(db, "banners", id), { ...meta, uid: user.uid, active: true, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + PRICES.bannerDays * 864e5), createdAt: serverTimestamp() });
+    b.set(doc(db, "banners", id), { ...p.meta, uid: user.uid, active: true, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + PRICES.bannerDays * 864e5), createdAt: serverTimestamp() });
   }
   try { await b.commit(); }
   catch (e) {
-    console.error(e);
-    throw new Error(`Payment received (ID ${id}) but saving failed. Screenshot this and contact the organisers.`);
+    const existing = await getDoc(doc(db, "payments", id)).catch(() => null);
+    if (!(existing?.exists() && existing.data().uid === user.uid)) {
+      console.error(e);
+      throw new Error(`Payment received (Flutterwave ID ${id}) but saving failed. Screenshot this and contact the organisers.`);
+    }
   }
-  return { id, coins, amount };
+  savePending(null);
+  return { id, purpose: p.purpose, coins: p.coins, amount: p.amount };
+}
+
+function launch(p, user, title, description) {
+  if (typeof window.FlutterwaveCheckout !== "function") return Promise.reject(new Error("Payment library failed to load. Check your connection and refresh."));
+  const returnUrl = location.origin + location.pathname + "?flw_return=1";
+  return new Promise((resolve, reject) => {
+    let done = false;
+    guardOn();
+    const modal = window.FlutterwaveCheckout({
+      public_key: FLW_PUBLIC_KEY,
+      tx_ref: p.txRef,
+      amount: p.amount,
+      currency: "NGN",
+      payment_options: "card,banktransfer,ussd,account",
+      redirect_url: returnUrl,
+      customer: { email: user.email, name: user.displayName || user.email },
+      customizations: { title: title || "SSOHIS Olympics", description: description || "", logo: "" },
+      meta: { purpose: p.purpose, uid: user.uid },
+      callback: async (resp) => {
+        done = true; guardOff();
+        try { modal?.close?.(); } catch {}
+        const ok = ["successful", "completed"].includes(resp?.status) && String(resp?.tx_ref) === p.txRef;
+        if (!ok) return reject(Object.assign(new Error("Payment was not completed. If money left your account, tap Resume payment."), { pending: true }));
+        try { resolve(await fulfil(p, resp.transaction_id, user)); } catch (e) { reject(e); }
+      },
+      onclose: () => {
+        guardOff();
+        if (!done) reject(Object.assign(new Error("Payment window closed. If you already sent the money, tap “Resume payment” on the yellow bar."), { pending: true }));
+      }
+    });
+  });
+}
+
+/** Start a payment. purpose: "coins" | "banner" | "donation" | "registration" */
+async function pay({ purpose, data = {}, user, title, description }) {
+  if (NO_CONFIG) throw new Error("Add your Firebase config first.");
+  if (!user) throw new Error("Please sign in first.");
+  if (!FLW_PUBLIC_KEY || FLW_PUBLIC_KEY.includes("xxxx")) throw new Error("Payments aren't set up yet (Flutterwave key missing).");
+  const old = getPendingPayment(user);
+  if (old && !confirm(`You have an unfinished ${naira(old.amount)} payment. Start a new one anyway?`)) throw Object.assign(new Error("Finish or cancel the unfinished payment first."), { pending: true });
+  const { amount, coins, meta } = buildPayment(purpose, data);
+  const p = { txRef: "SSO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), purpose, amount, coins, meta, uid: user.uid, title, description, route: location.hash || "#/", at: Date.now() };
+  savePending(p);
+  return launch(p, user, title, description);
+}
+
+/** Re-open checkout for an unfinished payment, with the same reference. */
+function resumePayment(user) {
+  const p = getPendingPayment(user);
+  if (!p) return Promise.reject(new Error("No unfinished payment."));
+  return launch(p, user, p.title, p.description);
+}
+
+/** Called once the user is known: finishes a payment Flutterwave redirected back with. */
+async function completeReturnedPayment(user) {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("flw_return") || !user) return null;
+  const status = q.get("status"), txRef = q.get("tx_ref"), tid = q.get("transaction_id");
+  const p = loadPending();
+  history.replaceState(null, "", location.pathname + (p?.route || "#/wallet"));
+  if (!["successful", "completed"].includes(status) || !tid) return { cancelled: true };
+  if (!p || p.txRef !== txRef || p.uid !== user.uid) return { unknown: true, tid };
+  return fulfil(p, tid, user);
 }
 
 /** Spend 50 coins to unlock a match stream (free if the match is marked free). */
@@ -636,7 +704,7 @@ async function voteMotm(user, match, playerId, n, balance) {
   return balance - cost;
 }
 
-return { fs, authApi, toast, matchMinute, uploadToCloudinary, cld, pay, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, app, auth, db };
+return { fs, authApi, toast, matchMinute, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db };
 })();
 
 /* ======================= stats ======================= */
@@ -962,10 +1030,23 @@ function subscribeData() {
 }
 
 let userSubs = [];
+function paintPayBar() {
+  const el = $("#payBar"); if (!el) return;
+  const p = S.user && getPendingPayment(S.user);
+  el.hidden = !p;
+  if (p) el.innerHTML = `<span>⏳ Unfinished ${naira(p.amount)} payment (${esc(p.purpose)}). If you already paid, tap Resume to confirm it.</span><button class="btn btn-sm btn-dark" data-act="pay-resume">Resume payment</button><button class="btn btn-sm btn-light" data-act="pay-forget">Dismiss</button>`;
+}
+function payDone(r) {
+  if (!r) return;
+  if (r.cancelled) return toast("Payment was cancelled.", true);
+  if (r.unknown) return toast(`Payment received (ID ${r.tid}) but this device has no record of it. Contact the organisers with this ID.`, true);
+  toast(r.purpose === "coins" ? `🪙 ${r.coins} coins added!` : r.purpose === "banner" ? "🎉 Your banner is live!" : r.purpose === "registration" ? "✅ Team registered!" : "💚 Thank you!");
+}
 function watchUser(user) {
   userSubs.forEach((u) => u()); userSubs = [];
   S.user = user; S.profile = null; S.unlocks = new Set(); S.payments = [];
-  paintAuth();
+  paintAuth(); paintPayBar();
+  if (user) completeReturnedPayment(user).then((r) => { payDone(r); paintPayBar(); }).catch((e) => toast(e.message, true));
   if (!user) return schedule();
   const uref = doc(db, "users", user.uid);
   getDoc(uref).then((s) => {
@@ -1450,9 +1531,13 @@ function renderTicker() {
 setInterval(() => $$(".clock[data-mid]").forEach((el) => { const m = match(el.dataset.mid); if (m) el.textContent = matchMinute(m); }), 15000);
 
 /* ---------------- actions ---------------- */
+document.addEventListener("click", () => setTimeout(paintPayBar, 600), true);
+document.addEventListener("submit", () => setTimeout(paintPayBar, 600), true);
 document.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-act]"); if (!t) return;
   const act = t.dataset.act;
+  if (act === "pay-resume") { try { payDone(await resumePayment(S.user)); } catch (err) { toast(err.message, true); } paintPayBar(); }
+  if (act === "pay-forget") { if (confirm("Dismiss? Only do this if you did NOT pay.")) { forgetPendingPayment(); paintPayBar(); } }
   if (act === "mctab") { mcTab = t.dataset.tab; render(); }
   if (act === "signin") openAuth();
   if (act === "pack") { packs = +t.dataset.n; render(); }
