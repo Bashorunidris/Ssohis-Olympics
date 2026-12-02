@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin — SSOHIS Olympics</title>
@@ -637,12 +636,12 @@ const CLOUDINARY = {
 const FLW_PUBLIC_KEY = "FLWPUBK-5000677a0e4e7d4c4759f83d112397b0-X";
 
 // Who can open #/admin. Add the same emails in firestore.rules → isAdmin()
-const ADMIN_EMAILS = ["azspence12@gmail.com"];
+const ADMIN_EMAILS = ["bashorunidris01@gmail.com"];
 
 // admin.html login (hardcoded)
 const ADMIN_LOGIN = {
-  email: "azspence12@gmail.com",
-  password: "Yemisi12"
+  email: "bashorunidris01@gmail.com",
+  password: "nurohsab1999"
 };
 
 const PRICES = {
@@ -1365,7 +1364,11 @@ let psSel = null;
 const uid36 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const lenFields = (d) => { const halves = +d.halves === 1 ? 1 : 2, total = Math.max(0, Math.min(240, +d.duration || 0)); return { halves, duration: total, halfLength: halves === 1 ? total : Math.round((total / 2) * 10) / 10 }; };
 const HALF = { football: 45, basketball: 20, volleyball: 0, indoor: 0, athletics: 0 };
-const safe = (p) => p.catch((e) => { toast(e.message, true); throw e; });
+const safe = (p) => p.catch((e) => {
+  const denied = /permission|insufficient/i.test((e.code || "") + " " + (e.message || ""));
+  toast(denied ? `Permission denied. The database sees you as ${auth?.currentUser?.email || "NOT signed in"}. It must be ${ADMIN_LOGIN.email}. Publish the latest rules, then tap Retry on the yellow bar or sign out and in.` : e.message, true);
+  throw e;
+});
 const mLabel = (m) => `${SPORTS[m.sport]?.icon || ""} ${team(m.homeId).short || team(m.homeId).name} v ${team(m.awayId).short || team(m.awayId).name}${m.title ? " · " + m.title : ""}`;
 const toLocalInput = (d) => { d = toDate(d); if (!d) return ""; const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
 const teamOpts = (sel) => A.teams.map((t) => `<option value="${esc(t.id)}" ${t.id === sel ? "selected" : ""}>${esc(t.name)}</option>`).join("");
