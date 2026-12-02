@@ -641,7 +641,7 @@ const SPORTS = {
 const SPLASH_VIDEOS = [];
 
 /* ======================= firebase + payments ======================= */
-const { fs, authApi, toast, matchMs, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db } = await (async () => {
+const { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db } = await (async () => {
 // Firebase init + shared helpers (used by both the public site and admin)
 const NO_CONFIG = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_");
 
@@ -692,12 +692,28 @@ function matchMs(m) {
   if (m.status !== "live" || !m.clockRunning || !m.clockStartedAt) return base;
   return base + Math.max(0, Date.now() - toDate(m.clockStartedAt).getTime());
 }
-/** "23'" style minute for scoreboards */
+/** Match format: halves (1 or 2), minutes per half (or total if 1 period), total minutes. */
+function matchPlan(m) {
+  const halves = m?.halves === 1 ? 1 : 2;
+  const half = +(m?.halfLength ?? 45) || 0;
+  return { halves, half, total: halves === 1 ? half : half * 2 };
+}
+/** Human text for the match length, e.g. "2 × 20 min" or "30 min". Empty when the sport is not timed. */
+function lenText(m) {
+  const p = matchPlan(m);
+  if (!p.half) return "";
+  const n = (v) => (Number.isInteger(v) ? v : v.toFixed(1));
+  return p.halves === 1 ? `${n(p.half)} min` : `2 × ${n(p.half)} min`;
+}
+/** "23'" style minute for scoreboards. Shows added time as 40+2' once a period's time is up. */
 function matchMinute(m) {
   if (!m || m.status !== "live") return "";
   if (m.period === "HT") return "HT";
   const min = Math.floor(matchMs(m) / 60000) + 1;
-  return min + "'" + (m.clockRunning ? "" : " ⏸");
+  const p = matchPlan(m);
+  const end = p.half ? (p.halves === 1 || m.period === "2H" ? p.total : p.half) : 0;
+  const txt = end && min > Math.ceil(end) ? `${Math.ceil(end)}+${min - Math.ceil(end)}'` : min + "'";
+  return txt + (m.clockRunning ? "" : " ⏸");
 }
 /** "23:41" style clock for the admin */
 function matchClock(m) {
@@ -908,7 +924,7 @@ async function voteMotm(user, match, playerId, n, balance) {
   return balance - cost;
 }
 
-return { fs, authApi, toast, matchMs, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db };
+return { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db };
 })();
 
 /* ======================= stats ======================= */
@@ -1121,183 +1137,174 @@ return { standings, medalTable, leaders, motmWinner, teamTotals, commentary, pla
 
 /* ======================= live streaming (WebRTC) ======================= */
 const { watchLive, startBroadcast, QUALITY } = await (async () => {
-// Browser-camera live streaming over WebRTC, with Firestore as the signalling channel.
+// Live video through Cloudinary (works on any network, no peer-to-peer, no TURN server needed).
 //
 // How it works:
-//   Admin (broadcaster) ── one peer connection per viewer ──> each viewer
-//   live/{matchId}                     { active, session, viewers }
-//   live/{matchId}/viewers/{uid}       { offer, answer, session }
-//   live/{matchId}/viewers/{uid}/vCands , bCands   (ICE candidates)
-//
-// The admin's phone/laptop uploads one copy of the video per viewer, so the number of
-// viewers depends on the admin's upload speed (≈ upload Mbps ÷ bitrate). See README.
-const { doc, collection, setDoc, updateDoc, deleteDoc, getDocs, addDoc, onSnapshot, serverTimestamp } = fs;
+//   Admin's camera is recorded in short clips (a few seconds each). Each clip is uploaded to Cloudinary,
+//   then the clip's link is written to Firestore:  live/{matchId} { active, session, segs:[{n,url,mime}], seq, viewers }
+//   Viewers read that list and play the clips one after another from Cloudinary's CDN (about 15 to 25 seconds behind live).
+//   live/{matchId}/viewers/{uid}  { at }   is a heartbeat so the admin can see how many people are watching.
+const { doc, collection, setDoc, updateDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } = fs;
 
-const cleanCand = ({ candidate, sdpMid, sdpMLineIndex, usernameFragment }) => ({ candidate, sdpMid, sdpMLineIndex, usernameFragment });
+const SEG_MS = 6000;
 const sid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const extOf = (mime) => (/mp4/.test(mime) ? "mp4" : "webm");
 
 /* =========================== VIEWER =========================== */
 function watchLive({ matchId, user, videoEl, onState = () => {} }) {
   const liveRef = doc(db, "live", matchId);
   const vRef = doc(db, "live", matchId, "viewers", user.uid);
-  let pc = null, session = null, subs = [], retryT = null, stopped = false;
+  let session = null, stopped = false, queue = [], lastN = -1, busy = false, curUrl = null, hbT = null, waitT = null, started = false;
+  const cache = new Map(); // seg.n -> Promise<objectURL>
+  const canWebm = !!videoEl.canPlayType('video/webm; codecs="vp8"');
 
-  const teardown = () => {
-    subs.forEach((u) => u()); subs = [];
-    clearTimeout(retryT);
-    if (pc) { pc.ontrack = pc.onicecandidate = pc.onconnectionstatechange = null; pc.close(); pc = null; }
-  };
+  const urlFor = (s) => (extOf(s.mime) === "webm" && !canWebm ? cld(s.url, "f_mp4,vc_h264,ac_aac").replace(/\.webm$/i, ".mp4") : s.url);
 
-  async function clearSub(name) {
-    const s = await getDocs(collection(vRef, name)).catch(() => null);
-    await Promise.all((s?.docs || []).map((d) => deleteDoc(d.ref).catch(() => {})));
-  }
-
-  async function connect() {
-    teardown();
-    if (stopped) return;
-    onState("connecting");
-    await Promise.all([clearSub("vCands"), clearSub("bCands")]);
-    const mySession = session;
-    pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-    pc.addTransceiver("video", { direction: "recvonly" });
-    pc.addTransceiver("audio", { direction: "recvonly" });
-    const ms = new MediaStream();
-    pc.ontrack = (e) => {
-      (e.streams[0]?.getTracks() || [e.track]).forEach((t) => { if (!ms.getTracks().includes(t)) ms.addTrack(t); });
-      if (videoEl.srcObject !== ms) videoEl.srcObject = ms;
-      videoEl.play().catch(() => onState("tap"));
-    };
-    pc.onicecandidate = (e) => e.candidate && addDoc(collection(vRef, "vCands"), { ...cleanCand(e.candidate.toJSON()), session: mySession }).catch(() => {});
-    pc.onconnectionstatechange = () => {
-      const s = pc?.connectionState;
-      if (s === "connected") onState("playing");
-      if (s === "failed") { onState("reconnecting"); retryT = setTimeout(connect, 3000); }
-    };
-    const pending = [];
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    try {
-      await setDoc(vRef, { offer: { type: offer.type, sdp: offer.sdp }, answer: null, rejected: false, session: mySession, name: user.displayName || user.email || "", at: serverTimestamp() });
-    } catch (e) {
-      onState("locked"); teardown(); return;
+  async function fetchSeg(s) {
+    for (let i = 0; i < 8 && !stopped; i++) {
+      try {
+        const r = await fetch(urlFor(s));
+        if (r.ok) return URL.createObjectURL(await r.blob());
+      } catch {}
+      await sleep(1500); // Cloudinary may still be preparing the clip
     }
-    subs.push(onSnapshot(vRef, async (s) => {
-      const d = s.data();
-      if (!d || d.session !== mySession || !pc) return;
-      if (d.rejected) { onState("full"); return; }
-      if (d.answer && !pc.currentRemoteDescription) {
-        await pc.setRemoteDescription(d.answer);
-        pending.splice(0).forEach((c) => pc.addIceCandidate(c).catch(() => {}));
-      }
-    }));
-    subs.push(onSnapshot(collection(vRef, "bCands"), (s) => s.docChanges().forEach((ch) => {
-      if (ch.type !== "added" || !pc) return;
-      const c = ch.doc.data();
-      if (c.session !== mySession) return;
-      const cand = new RTCIceCandidate(cleanCand(c));
-      pc.currentRemoteDescription ? pc.addIceCandidate(cand).catch(() => {}) : pending.push(cand);
-    })));
+    throw new Error("clip unavailable");
   }
+  const prefetch = (s) => { if (!cache.has(s.n)) cache.set(s.n, fetchSeg(s)); return cache.get(s.n); };
+
+  async function playNext() {
+    if (busy || stopped) return;
+    const s = queue.shift();
+    if (!s) { if (started) onState("reconnecting"); return; }
+    busy = true;
+    try {
+      const u = await prefetch(s);
+      if (stopped) return;
+      const old = curUrl; curUrl = u;
+      videoEl.src = u;
+      videoEl.onended = videoEl.onerror = () => { busy = false; cache.delete(s.n); playNext(); };
+      videoEl.onplaying = () => { started = true; onState("playing"); };
+      await videoEl.play().catch(() => { if (!started) onState("tap"); });
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 3000);
+      if (queue[0]) prefetch(queue[0]);
+    } catch { busy = false; playNext(); }
+  }
+
+  function onSegs(d) {
+    const segs = (d.segs || []).filter((s) => s.n > lastN).sort((a, b) => a.n - b.n);
+    if (!segs.length) return;
+    if (lastN < 0) lastN = segs[Math.max(0, segs.length - 3)].n - 1; // join ~2 clips behind live
+    segs.forEach((s) => { if (s.n > lastN) { queue.push(s); lastN = s.n; } });
+    while (queue.length > 4) cache.delete(queue.shift().n); // fell behind: jump forward
+    if (queue[0]) prefetch(queue[0]);
+    if (!busy) playNext();
+  }
+
+  const beat = () => setDoc(vRef, { at: serverTimestamp(), name: user.displayName || user.email || "" }).catch(() => onState("locked"));
+  onState("connecting");
+  beat(); hbT = setInterval(beat, 20000);
 
   const unsubLive = onSnapshot(liveRef, (snap) => {
     const d = snap.data();
-    if (!d?.active) { session = null; teardown(); onState("offline"); return; }
-    if (d.session !== session) { session = d.session; connect(); }
+    if (!d?.active) { session = null; queue = []; lastN = -1; started = false; busy = false; videoEl.removeAttribute("src"); videoEl.load?.(); onState("offline"); return; }
+    if (d.session !== session) { session = d.session; queue = []; lastN = -1; started = false; busy = false; onState("connecting"); }
+    onSegs(d);
   });
 
-  return () => { stopped = true; teardown(); unsubLive(); deleteDoc(vRef).catch(() => {}); };
+  return () => {
+    stopped = true; clearInterval(hbT); clearTimeout(waitT); unsubLive();
+    videoEl.onended = videoEl.onerror = videoEl.onplaying = null;
+    videoEl.removeAttribute("src"); videoEl.load?.();
+    cache.forEach((p) => p.then((u) => URL.revokeObjectURL(u)).catch(() => {}));
+    deleteDoc(vRef).catch(() => {});
+  };
 }
 
 /* ========================= BROADCASTER (admin) ========================= */
 const QUALITY = {
-  low: { label: "Data saver (≈ 400 kbps)", bitrate: 400_000, width: 640, height: 360 },
-  med: { label: "Standard (≈ 800 kbps)", bitrate: 800_000, width: 960, height: 540 },
-  high: { label: "HD (≈ 1.5 Mbps)", bitrate: 1_500_000, width: 1280, height: 720 }
+  low: { label: "Data saver (360p, uses least data)", bitrate: 400_000, width: 640, height: 360 },
+  med: { label: "Standard (540p)", bitrate: 800_000, width: 960, height: 540 },
+  high: { label: "HD (720p, needs strong upload)", bitrate: 1_500_000, width: 1280, height: 720 }
 };
+const pickMime = () => ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"].find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || "";
+const say = (detail) => window.dispatchEvent(new CustomEvent("live-status", { detail }));
 
-async function startBroadcast({ matchId, stream, quality = "med", maxViewers = 25, onViewers = () => {} }) {
+async function startBroadcast({ matchId, stream, quality = "low", onViewers = () => {} }) {
+  if (!window.MediaRecorder) throw new Error("This browser can't record video. Use Chrome or Safari 14.1+.");
   const liveRef = doc(db, "live", matchId);
   const viewersCol = collection(db, "live", matchId, "viewers");
-  const session = sid();
-  const peers = new Map(); // uid -> pc
-  let current = stream, q = QUALITY[quality] || QUALITY.med, countT = null;
+  const session = sid(), mime = pickMime();
+  let current = stream, q = QUALITY[quality] || QUALITY.low, running = true, n = 0, segs = [], chain = Promise.resolve(), failures = 0;
 
-  // clear stale viewer docs from older sessions
-  const old = await getDocs(viewersCol);
-  await Promise.all(old.docs.map((d) => deleteDoc(d.ref).catch(() => {})));
-  await setDoc(liveRef, { active: true, session, startedAt: serverTimestamp(), viewers: 0, matchId }, { merge: true });
+  const old = await getDocs(viewersCol).catch(() => null);
+  await Promise.all((old?.docs || []).map((d) => deleteDoc(d.ref).catch(() => {})));
+  await setDoc(liveRef, { active: true, session, mode: "segments", segMs: SEG_MS, segs: [], seq: 0, startedAt: serverTimestamp(), viewers: 0, matchId });
   await updateDoc(doc(db, "matches", matchId), { streamLive: true }).catch(() => {});
 
-  const connectedCount = () => [...peers.values()].filter((p) => p.connectionState === "connected").length;
-  const report = () => {
-    onViewers(connectedCount(), peers.size);
-    clearTimeout(countT);
-    countT = setTimeout(() => updateDoc(liveRef, { viewers: connectedCount() }).catch(() => {}), 1500);
+  /* viewer count from heartbeats */
+  let shown = -1;
+  const count = (snap) => {
+    const now = Date.now();
+    const c = snap.docs.filter((d) => { const t = d.data().at?.toMillis?.() ?? now; return now - t < 50000; }).length;
+    onViewers(c, c);
+    if (c !== shown) { shown = c; updateDoc(liveRef, { viewers: c }).catch(() => {}); }
   };
-  const close = (uid) => {
-    const p = peers.get(uid);
-    if (!p) return;
-    p._unsub?.(); p.close(); peers.delete(uid); report();
-  };
-  const applyBitrate = async (pc) => {
-    for (const s of pc.getSenders()) {
-      if (s.track?.kind !== "video") continue;
-      const params = s.getParameters();
-      params.encodings = params.encodings?.length ? params.encodings : [{}];
-      params.encodings[0].maxBitrate = q.bitrate;
-      await s.setParameters(params).catch(() => {});
-    }
-  };
+  let lastSnap = null;
+  const unsub = onSnapshot(viewersCol, (s) => { lastSnap = s; count(s); });
+  const countT = setInterval(() => lastSnap && count(lastSnap), 15000);
 
-  const unsub = onSnapshot(viewersCol, (snap) => snap.docChanges().forEach(async (ch) => {
-    const uid = ch.doc.id, d = ch.doc.data();
-    if (ch.type === "removed") return close(uid);
-    if (d.session !== session || !d.offer || d.answer || d.rejected) return;
-    if (peers.get(uid)?._offer === d.offer.sdp) return; // already handling
-    if (!peers.has(uid) && peers.size >= maxViewers) { updateDoc(ch.doc.ref, { rejected: true }).catch(() => {}); return; }
-    close(uid);
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-    pc._offer = d.offer.sdp;
-    peers.set(uid, pc);
-    current.getTracks().forEach((t) => pc.addTrack(t, current));
-    pc.onicecandidate = (e) => e.candidate && addDoc(collection(ch.doc.ref, "bCands"), { ...cleanCand(e.candidate.toJSON()), session }).catch(() => {});
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "connected") applyBitrate(pc);
-      if (["failed", "closed"].includes(pc.connectionState)) close(uid); else report();
+  async function upload(blob, seq, type) {
+    const file = new File([blob], `seg_${seq}.${extOf(type)}`, { type });
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await uploadToCloudinary(file, { type: "video", folder: `ssohis/live/${matchId}/${session.slice(0, 8)}` });
+        return r.secure_url;
+      } catch (e) { await sleep(1200); }
+    }
+    return null;
+  }
+  function publish(seq, type, p) {
+    chain = chain.then(async () => {
+      const url = await p;
+      if (!running && !url) return;
+      if (!url) { failures++; say({ type: "warn", text: "A clip failed to upload. Check your internet connection." }); return; }
+      failures = 0;
+      segs = [...segs, { n: seq, url, mime: type }].slice(-6);
+      await updateDoc(liveRef, { segs, seq }).catch(() => {});
+      say({ type: "ok", seq });
+    });
+  }
+
+  /* record back-to-back clips */
+  function loop() {
+    if (!running) return;
+    const tracks = current.getTracks().filter((t) => t.readyState === "live");
+    if (!tracks.length) { setTimeout(loop, 700); return; }
+    let rec;
+    try { rec = new MediaRecorder(current, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: q.bitrate, audioBitsPerSecond: 64000 }); }
+    catch (e) { say({ type: "warn", text: "Recorder failed: " + e.message }); setTimeout(loop, 1500); return; }
+    const parts = [], seq = ++n, type = rec.mimeType || mime || "video/webm";
+    rec.ondataavailable = (e) => e.data?.size && parts.push(e.data);
+    rec.onstop = () => {
+      const blob = new Blob(parts, { type });
+      if (blob.size > 2000) publish(seq, type, upload(blob, seq, type));
+      loop();
     };
-    try {
-      await pc.setRemoteDescription(d.offer);
-      const ans = await pc.createAnswer();
-      await pc.setLocalDescription(ans);
-      await updateDoc(ch.doc.ref, { answer: { type: ans.type, sdp: ans.sdp } });
-      pc._unsub = onSnapshot(collection(ch.doc.ref, "vCands"), (s) => s.docChanges().forEach((c) => {
-        if (c.type !== "added") return;
-        const x = c.doc.data();
-        if (x.session === session) pc.addIceCandidate(new RTCIceCandidate(cleanCand(x))).catch(() => {});
-      }));
-    } catch (e) { console.warn("peer setup failed", e); close(uid); }
-    report();
-  }));
+    rec.start();
+    setTimeout(() => { if (rec.state !== "inactive") rec.stop(); }, SEG_MS);
+  }
+  loop();
 
   return {
     session,
-    get viewers() { return connectedCount(); },
-    /** swap camera/mic without dropping viewers */
-    async replaceStream(newStream) {
-      current = newStream;
-      for (const pc of peers.values()) {
-        for (const s of pc.getSenders()) {
-          const t = newStream.getTracks().find((x) => x.kind === s.track?.kind);
-          if (t) await s.replaceTrack(t).catch(() => {});
-        }
-      }
-    },
-    async setQuality(key) { q = QUALITY[key] || q; for (const pc of peers.values()) await applyBitrate(pc); },
+    get viewers() { return shown < 0 ? 0 : shown; },
+    /** swap camera/mic: the next clip uses the new one */
+    async replaceStream(newStream) { current = newStream; },
+    async setQuality(key) { q = QUALITY[key] || q; },
     async stop() {
-      unsub();
-      [...peers.keys()].forEach(close);
-      clearTimeout(countT);
+      running = false; unsub(); clearInterval(countT);
+      await chain.catch(() => {});
       await setDoc(liveRef, { active: false, viewers: 0, endedAt: serverTimestamp() }, { merge: true });
       await updateDoc(doc(db, "matches", matchId), { streamLive: false }).catch(() => {});
     }
@@ -1405,7 +1412,7 @@ function matchRow(m) {
     <div class="mr-mid">${scoreOrTime(m)}</div>
     <div class="mr-team">${crest(a, "sm")}<span>${esc(a.name)}</span></div>
     <div class="mr-meta">${m.status === "live" ? `<span class="live-dot">LIVE</span><b class="clock" data-mid="${esc(m.id)}">${matchMinute(m)}</b>` : m.status === "ft" ? "<b>FT</b>" : ""}
-      <span class="sport-tag">${sportLabel(m)}</span>${m.venue ? `<span>${esc(m.venue)}</span>` : ""}</div>
+      <span class="sport-tag">${sportLabel(m)}</span>${lenText(m) ? `<span>⏱ ${lenText(m)}</span>` : ""}${m.venue ? `<span>${esc(m.venue)}</span>` : ""}</div>
   </a>`;
 }
 function matchList(list, empty = "No matches yet.") {
@@ -1656,7 +1663,7 @@ function matchPage(id, q) {
   const showPlayer = m.streamLive || m.status === "live";
   const tabs = [["overview", "Overview"], ["timeline", "Timeline"], ["stats", "Team stats"], ["players", "Players"], ["lineups", "Line-ups"], ["motm", "Man of the Match"]];
   return `<section class="mc-head"><div class="wrap">
-      <div class="mc-meta"><span class="sport-tag">${sportLabel(m)}</span><span>${fmtDay(m.kickoff)}</span>${m.venue ? `<span>📍 ${esc(m.venue)}</span>` : ""}${m.status === "live" ? `<span class="live-dot">LIVE</span>` : ""}</div>
+      <div class="mc-meta"><span class="sport-tag">${sportLabel(m)}</span><span>${fmtDay(m.kickoff)}</span>${lenText(m) ? `<span>⏱ ${lenText(m)} match</span>` : ""}${m.venue ? `<span>📍 ${esc(m.venue)}</span>` : ""}${m.status === "live" ? `<span class="live-dot">LIVE</span>` : ""}</div>
       <div class="mc-board">
         <a class="mc-team" href="#/team/${esc(h.id || "")}">${crest(h, "lg")}<b>${esc(h.name)}</b></a>
         <div><div class="mc-score">${m.status === "scheduled" ? "v" : `${m.homeScore ?? 0}-${m.awayScore ?? 0}`}</div><div class="mc-status">${status}</div></div>
