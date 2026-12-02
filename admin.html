@@ -636,13 +636,14 @@ const CLOUDINARY = {
 const FLW_PUBLIC_KEY = "FLWPUBK-5000677a0e4e7d4c4759f83d112397b0-X";
 
 // Who can open #/admin. Add the same emails in firestore.rules → isAdmin()
-const ADMIN_EMAILS = ["bashorunidris01@gmail.com"];
+const ADMIN_EMAILS = ["bashorunidris01@gmail.com", "azspence12@gmail.com"];
 
 // admin.html login (hardcoded)
-const ADMIN_LOGIN = {
-  email: "bashorunidris01@gmail.com",
-  password: "nurohsab1999"
-};
+const ADMIN_LOGINS = [
+  { email: "bashorunidris01@gmail.com", password: "nurohsab1999" },
+  { email: "azspence12@gmail.com", password: "Yemisi12" }
+];
+const ADMIN_LOGIN = ADMIN_LOGINS[0];
 
 const PRICES = {
   nairaPerCoinPack: 150,     // ₦150 ...
@@ -1351,6 +1352,10 @@ return { watchLive, startBroadcast, QUALITY };
 /* ======================= admin ======================= */
 const { enterAdmin } = await (async () => {
 // ===================== SSOHIS OLYMPICS — admin control room =====================
+const WHO_KEY = "ssohis_admin_who";
+const whoGet = () => { try { return sessionStorage.getItem(WHO_KEY) || ""; } catch { return ""; } };
+const whoSet = (v) => { try { v ? sessionStorage.setItem(WHO_KEY, v) : sessionStorage.removeItem(WHO_KEY); } catch {} };
+const ADMIN_LOGIN = { get email() { return (ADMIN_LOGINS.find((l) => l.email.toLowerCase() === whoGet().toLowerCase()) || ADMIN_LOGINS[0]).email; }, get password() { return (ADMIN_LOGINS.find((l) => l.email.toLowerCase() === whoGet().toLowerCase()) || ADMIN_LOGINS[0]).password; } };
 
 const { collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp, Timestamp, increment } = fs;
 
@@ -1433,7 +1438,9 @@ async function connectInBackground() {
 $("#loginForm").onsubmit = (e) => {
   e.preventDefault();
   const email = $("#lgEmail").value.trim().toLowerCase(), pass = $("#lgPass").value;
-  if (email !== ADMIN_LOGIN.email.toLowerCase() || pass !== ADMIN_LOGIN.password) return showLogin("Wrong email or password.");
+  const hit = ADMIN_LOGINS.find((l) => l.email.toLowerCase() === email && l.password === pass);
+  if (!hit) return showLogin("Wrong email or password.");
+  whoSet(hit.email);
   $("#lgPass").value = "";
   setUnlocked(true);
   gate();               // open the dashboard immediately
@@ -1441,7 +1448,7 @@ $("#loginForm").onsubmit = (e) => {
 };
 $("#logoutBtn").onclick = async () => {
   if (B.bc && !confirm("You are live. Signing out ends the stream. Continue?")) return;
-  await endLive(); setUnlocked(false);
+  await endLive(); setUnlocked(false); whoSet("");
   if (!NO_CONFIG) await authApi.signOut(auth).catch(() => {});
   location.href = "index.html";
 };
