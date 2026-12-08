@@ -481,6 +481,77 @@ html.show-splash #splash{display:grid}
 .topby b{letter-spacing:2px;font-size:12px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:140px;border:1.5px solid var(--line,#d9d3f0);background:#fff;color:inherit;border-radius:10px;padding:10px 12px;font:700 14px inherit;cursor:pointer}.seg button.on{background:#4a1aa8;border-color:#4a1aa8;color:#fff}
 
+/* full-screen stage */
+.stage-lock,.stage-lock body{overflow:hidden!important}
+.stage-bar{position:absolute;top:44px;right:12px;z-index:5;display:flex;flex-direction:column;gap:8px;transition:opacity .25s}
+.stage-bar button{width:40px;height:40px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
+.stage-bar button:hover{background:rgba(74,26,168,.9)}
+.player[data-fit="fill"] video{object-fit:cover}
+.player.player-max{position:fixed!important;inset:0;z-index:99999;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;background:#000;display:block}
+.player.player-max>video{position:absolute;inset:0;width:100%;height:100%}
+.player.player-max .stage-bar{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+.player.player-max:not(.show-ui) .stage-bar,.player.player-max:not(.show-ui) .stage-extra{opacity:0;pointer-events:none}
+.player.player-max[data-rot="90"]>video,.player.player-max[data-rot="270"]>video{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;max-width:none;transform:translate(-50%,-50%) rotate(90deg)}
+.player.player-max[data-rot="270"]>video{transform:translate(-50%,-50%) rotate(270deg)}
+.player.player-max[data-rot="180"]>video{transform:rotate(180deg)}
+.player.player-max .badge{top:max(14px,env(safe-area-inset-top))}
+.player.player-max .viewers{top:max(14px,env(safe-area-inset-top));right:70px}
+.stage-extra{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:none;gap:10px;flex-wrap:wrap;justify-content:center;max-width:96vw;transition:opacity .25s}
+.player.player-max .stage-extra{display:flex}
+.stage-extra button{border:0;border-radius:999px;padding:12px 16px;font:700 15px inherit;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;min-height:46px;backdrop-filter:blur(4px)}
+.stage-extra button.hot{background:#e11d48}
+.stage-extra input[type=range]{width:140px;accent-color:#ffc83d}
+.stage-extra .zoom{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);border-radius:999px;padding:0 16px;color:#fff;font-weight:700;min-height:46px}
+
+/* ========== Play zone ========== */
+.gm-prize{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,#2a0f6b,#5b21d6);color:#fff;border-radius:var(--radius);padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.gm-prize h3{margin:6px 0 4px;font-size:24px;line-height:1.15}.gm-prize p{margin:0;opacity:.85}.gm-prize a{color:var(--gold)}
+.gm-tag{display:inline-block;background:var(--gold);color:#2a0f6b;font-weight:800;font-size:11px;letter-spacing:2px;padding:3px 10px;border-radius:999px}
+.gm-me{text-align:center;min-width:150px}.gm-me b{display:block;font-family:var(--head);font-size:46px;line-height:1;color:var(--gold)}.gm-me small{display:block;opacity:.85}
+.gm-streak{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
+.gm-card{display:block;background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.gm-card:hover{transform:translateY(-3px);border-color:var(--brand-2)}.gm-card .ic{font-size:38px;display:block}.gm-card h3{margin:6px 0 4px}.gm-card p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.gm-left{display:inline-block;font-size:12px;font-weight:700;color:#0a7a4b;background:#e3f8ee;border-radius:999px;padding:3px 10px}.gm-left.out{color:#8a5a00;background:#fff3d6}
+.gm-lb{list-style:none;margin:0;padding:6px 14px}.gm-lb li{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.gm-lb li.me{background:#f1ecff;border-radius:8px;padding-left:6px;padding-right:6px}.gm-lb .n{font-weight:800;color:var(--brand-2)}.gm-lb .v{font-family:var(--head);font-size:22px;font-weight:800}.gm-lb small{color:var(--muted)}
+.gm-wrap{max-width:560px}.gm-meta{text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px}
+.gm-stage{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-height:320px}
+.center{text-align:center}
+.gm-scratch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:380px;margin:12px auto 0}
+.gm-box{position:relative;aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#fff7dc,#ffe9a8);border:2px solid #f0cf6b;display:grid;place-items:center;text-align:center;overflow:hidden}
+.gm-box .sy{font-size:44px;line-height:1;font-weight:900;color:#2a0f6b}.gm-box small{display:block;font-size:11px;font-weight:700;color:#7a5b00}
+.gm-box.sm{aspect-ratio:auto;width:44px;height:54px;border-radius:10px}.gm-box.sm .sy{font-size:26px}
+.gm-foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .35s}.gm-foil.off{opacity:0;pointer-events:none}
+.gm-name{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0}.gm-name .gap{width:18px}
+.gm-guess{display:flex;gap:8px;max-width:380px;margin:0 auto}.gm-guess input{flex:1;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;text-transform:uppercase}
+.gm-end{text-align:center;padding:12px 0}.gm-big{font-family:var(--head);font-size:92px;line-height:1;font-weight:800;color:var(--brand-2)}
+.gm-win{font-size:20px;font-weight:800;color:#0a7a4b}.gm-saved{margin:12px 0;font-size:14px;color:#0a7a4b;font-weight:600}.gm-saved.warn{color:#8a5a00}
+.gm-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.gm-qtop{display:flex;justify-content:space-between;font-weight:700;color:var(--muted);font-size:13px}.gm-time{font-family:var(--head);font-size:24px;color:var(--hot)}
+.gm-bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin:6px 0 14px}.gm-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s linear}
+.gm-q h3{font-size:21px;line-height:1.25;margin:0 0 14px}.gm-opts{display:grid;gap:10px}
+.gm-opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;font:700 16px var(--body);text-align:left;cursor:pointer;color:var(--text)}.gm-opt:hover:not(:disabled){border-color:var(--brand-2)}
+.gm-opt.ok{background:#dff7ea;border-color:#25b36b}.gm-opt.bad{background:#ffe3e3;border-color:#e04545}
+.gm-pkTop{display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px}
+.gm-goal{position:relative;aspect-ratio:2/1;background:linear-gradient(#1c7a3c,#145c2d);border:5px solid #fff;border-bottom:0;border-radius:10px 10px 0 0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;overflow:visible;margin-bottom:26px}
+.gm-goal:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.18) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.18) 17px 18px);pointer-events:none}
+.gm-zone{background:transparent;border:1px dashed rgba(255,255,255,.35);cursor:pointer;position:relative;z-index:2}.gm-zone:hover{background:rgba(255,255,255,.2)}
+.gm-keeper{position:absolute;left:50%;top:72%;font-size:40px;transform:translate(-50%,-50%);transition:all .5s cubic-bezier(.2,.8,.2,1);z-index:3;pointer-events:none}
+.gm-ball{position:absolute;left:50%;top:128%;font-size:44px;transform:translate(-50%,-50%);transition:all .55s cubic-bezier(.2,.8,.3,1);z-index:4;pointer-events:none}
+.gm-dots{display:flex;gap:8px;justify-content:center}.gm-dots i{width:12px;height:12px;border-radius:50%;background:#ddd}.gm-dots i.done{background:var(--brand-2)}
+.gm-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gm-card-m{aspect-ratio:1;border:0;border-radius:12px;background:linear-gradient(145deg,#5b21d6,#2a0f6b);color:#fff;font-size:34px;cursor:pointer;position:relative;perspective:600px}
+.gm-card-m .f,.gm-card-m .b{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;transition:transform .3s;backface-visibility:hidden}
+.gm-card-m .f{background:#fff;transform:rotateY(180deg)}.gm-card-m .b{font-weight:800}
+.gm-card-m.up .f,.gm-card-m.ok .f{transform:rotateY(0)}.gm-card-m.up .b,.gm-card-m.ok .b{transform:rotateY(180deg)}.gm-card-m.ok .f{background:#dff7ea}
+.gm-pred{margin-top:14px}.gm-pteams{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:center}.gm-pteams span{color:var(--muted)}
+.gm-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}.gm-picks button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 4px;font:700 14px var(--body);cursor:pointer}.gm-picks button:hover{border-color:var(--brand-2);background:#f1ecff}
+.gm-score{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.gm-score input{width:56px;padding:8px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font:inherit}
+.gm-promo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#ffc83d,#ffa51f);color:#2a0f6b;border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow)}.gm-promo .ic{font-size:40px}.gm-promo div{flex:1;min-width:200px}.gm-promo b{font-size:20px;display:block}
+.gm-guess input{min-width:0}.gm-guess .btn{flex:none}
+.gm-goal{margin-bottom:70px}
+
   </style>
 </head>
 <body>
@@ -526,6 +597,7 @@ html.show-splash #splash{display:grid}
         <a href="#/tables" data-nav="tables">Tables</a>
         <a href="#/stats" data-nav="stats">Stats</a>
         <a href="#/highlights" data-nav="highlights">Highlights</a>
+        <a href="#/play" data-nav="play">🎮 Play</a>
         <a href="#/teams" data-nav="teams">Teams</a>
         <a href="#/advertise" data-nav="advertise">Advertise</a>
         <a href="#/support" data-nav="support">Support</a>
@@ -649,7 +721,7 @@ const SPORTS = {
 const SPLASH_VIDEOS = [];
 
 /* ======================= firebase + payments ======================= */
-const { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, redeemBanner, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, CODE_RE, cleanCode, app, auth, db } = await (async () => {
+const { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, redeemBanner, unlockStream, voteMotm, attachStage, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, CODE_RE, cleanCode, app, auth, db } = await (async () => {
 // Firebase init + shared helpers (used by both the public site and admin)
 const NO_CONFIG = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_");
 
@@ -949,7 +1021,40 @@ async function voteMotm(user, match, playerId, n, balance) {
   return balance - cost;
 }
 
-return { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, redeemBanner, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, CODE_RE, cleanCode, app, auth, db };
+
+/* ---------- full-screen stage: maximise a video box, rotate / fill it, controls fade out ---------- */
+function attachStage(el, { rotate = true, fit = true } = {}) {
+  if (!el || el.querySelector(":scope > .stage-bar")) return;
+  const bar = document.createElement("div"); bar.className = "stage-bar";
+  bar.innerHTML = (rotate ? `<button type="button" data-st="rot" title="Rotate picture" aria-label="Rotate picture">↻</button>` : "") + (fit ? `<button type="button" data-st="fit" title="Fill or fit the screen" aria-label="Fill or fit">▣</button>` : "") + `<button type="button" data-st="max" title="Full screen" aria-label="Full screen">⛶</button>`;
+  el.appendChild(bar);
+  let rot = 0, hideT = null;
+  const isMax = () => el.classList.contains("player-max");
+  const poke = () => { el.classList.add("show-ui"); clearTimeout(hideT); if (isMax()) hideT = setTimeout(() => el.classList.remove("show-ui"), 3500); };
+  const setMax = (on) => {
+    el.classList.toggle("player-max", on);
+    document.documentElement.classList.toggle("stage-lock", on);
+    $('[data-st="max"]', bar).textContent = on ? "✕" : "⛶";
+    if (on) { (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); poke(); }
+    else { clearTimeout(hideT); el.classList.add("show-ui"); if (document.fullscreenElement === el) document.exitFullscreen?.().catch?.(() => {}); try { screen.orientation?.unlock?.(); } catch {} }
+    el.dispatchEvent(new CustomEvent("stage", { detail: { max: on } }));
+  };
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-st]");
+    if (!b || !el.contains(b)) { if (isMax() && !e.target.closest("button,a,input,select,video[controls]")) { el.classList.contains("show-ui") ? el.classList.remove("show-ui") : poke(); } return; }
+    const k = b.dataset.st;
+    if (k === "max") setMax(!isMax());
+    if (k === "rot") { if (!isMax()) setMax(true); rot = (rot + 90) % 360; el.dataset.rot = rot; poke(); }
+    if (k === "fit") { el.dataset.fit = el.dataset.fit === "fill" ? "fit" : "fill"; poke(); }
+  });
+  el.addEventListener("pointermove", () => isMax() && poke());
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && isMax()) setMax(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isMax()) setMax(false); });
+  el.classList.add("show-ui");
+  el.stage = { max: setMax, poke, isMax };
+}
+
+return { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, redeemBanner, unlockStream, voteMotm, attachStage, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, CODE_RE, cleanCode, app, auth, db };
 })();
 
 /* ======================= stats ======================= */
@@ -1347,6 +1452,381 @@ const HOUSE_ADS = [{"id": "pose1", "brand": "Pose", "title": "From anywhere. For
 return { HOUSE_ADS };
 })();
 
+/* ======================= play zone ======================= */
+const { initGames, GAMES } = await (async () => {
+// ===================== SSOHIS OLYMPICS — Play zone (mini games, predictions, leaderboard) =====================
+// Scores are saved as one small doc per play (max 3 plays per game per day). Points are for fun, bragging rights and
+// weekly sponsor prizes that the organisers hand out after checking the leaderboard.
+
+const GAMES = {
+  scratch: { icon: "🎟️", name: "Scratch & Match", blurb: "Scratch all 9 boxes. Match 3 to win big.", cap: 500 },
+  star: { icon: "🕵️", name: "Name the Star", blurb: "Scratch the boxes to reveal letters. Guess the name with the fewest scratches.", cap: 300 },
+  trivia: { icon: "🧠", name: "Olympic Trivia", blurb: "5 quick questions. Faster answers score more.", cap: 150 },
+  penalty: { icon: "🥅", name: "Penalty Shootout", blurb: "5 kicks. Beat the keeper. Top corners score extra.", cap: 75 },
+  memory: { icon: "🃏", name: "Memory Match", blurb: "Find all the pairs in the fewest moves.", cap: 200 }
+};
+const PER_DAY = 3;
+
+const SYMBOLS = [["🏆", "Trophy", 500], ["🏅", "Gold medal", 250], ["⚽", "Football", 120], ["🎾", "Tennis", 120], ["🏃", "Sprint", 120], ["🔥", "Torch", 60], ["⭐", "Star", 60]];
+
+const LEGENDS = [
+  ["USAIN BOLT", "Sprinter · Jamaica"], ["SERENA WILLIAMS", "Tennis · USA"], ["VICTOR OSIMHEN", "Footballer · Nigeria"], ["CHIOMA AJUNWA", "Long jump · Nigeria"],
+  ["ELIUD KIPCHOGE", "Marathon · Kenya"], ["NOVAK DJOKOVIC", "Tennis · Serbia"], ["LIONEL MESSI", "Footballer · Argentina"], ["TOBI AMUSAN", "Hurdles · Nigeria"],
+  ["ASISAT OSHOALA", "Footballer · Nigeria"], ["RAFAEL NADAL", "Tennis · Spain"], ["NAOMI OSAKA", "Tennis · Japan"], ["JAY JAY OKOCHA", "Footballer · Nigeria"],
+  ["MO FARAH", "Distance runner · Britain"], ["KYLIAN MBAPPE", "Footballer · France"], ["SIMONE BILES", "Gymnast · USA"], ["NWANKWO KANU", "Footballer · Nigeria"]
+];
+
+const QUIZ = [
+  ["How many rings are on the Olympic flag?", ["Four", "Five", "Six", "Seven"], 1],
+  ["Which city hosted the first modern Olympic Games in 1896?", ["Paris", "London", "Athens", "Rome"], 2],
+  ["What does the Olympic motto 'Citius, Altius, Fortius' mean?", ["Faster, Higher, Stronger", "Together, Forever, Strong", "Win, Run, Jump", "Pride, Honour, Glory"], 0],
+  ["How long is a marathon?", ["26.2 km", "36.195 km", "42.195 km", "50 km"], 2],
+  ["Which country won the 2022 FIFA World Cup?", ["France", "Brazil", "Argentina", "Croatia"], 2],
+  ["In which year did Nigeria win Olympic men's football gold?", ["1992", "1996", "2000", "2008"], 1],
+  ["Which surface is Wimbledon played on?", ["Clay", "Grass", "Hard court", "Carpet"], 1],
+  ["In tennis, what does a score of 'love' mean?", ["One", "Ten", "Zero", "Advantage"], 2],
+  ["How many players does each football team have on the pitch?", ["9", "10", "11", "12"], 2],
+  ["Where does the Olympic flame traditionally get lit?", ["Athens", "Olympia", "Sparta", "Delphi"], 1],
+  ["Which Nigerian won long jump gold at the 1996 Olympics?", ["Mary Onyali", "Chioma Ajunwa", "Falilat Ogunkoya", "Blessing Okagbare"], 1],
+  ["How many athletes run in a 4×100m relay team?", ["2", "3", "4", "5"], 2],
+  ["Which city hosted the 2016 Summer Olympics?", ["Tokyo", "London", "Rio de Janeiro", "Beijing"], 2],
+  ["The Grand Slam played on clay is…", ["Wimbledon", "US Open", "Australian Open", "French Open"], 3],
+  ["How far is a penalty spot from the goal line?", ["9 metres", "11 metres", "13 metres", "15 metres"], 1],
+  ["How often are the Summer Olympics held?", ["Every year", "Every 2 years", "Every 4 years", "Every 5 years"], 2],
+  ["Which sport uses a baton?", ["Relay race", "Long jump", "Shot put", "Javelin"], 0],
+  ["Who won the men's 100m at the Paris 2024 Olympics?", ["Fred Kerley", "Noah Lyles", "Kishane Thompson", "Usain Bolt"], 1],
+  ["Which city will host the 2028 Summer Olympics?", ["Brisbane", "Paris", "Los Angeles", "Madrid"], 2],
+  ["A standard football match is played for how many minutes?", ["60", "80", "90", "120"], 2],
+  ["Which colour is NOT one of the Olympic rings?", ["Red", "Green", "Purple", "Yellow"], 2],
+  ["Which Nigerian hurdler set the 100m hurdles world record in 2022?", ["Tobi Amusan", "Oluwatobiloba Ogunsola", "Ese Brume", "Favour Ofili"], 0]
+];
+
+const EMOJI_PAIRS = ["⚽", "🎾", "🏃", "🏅", "🔥", "🏆", "🥇", "🥅"];
+
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const utcDay = (d = new Date()) => d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+const dayFromMs = (ms) => utcDay(new Date(ms));
+
+function initGames(ctx) {
+  const { S, db, fs, toast, esc, pageHead, openAuth, toDate, team, sponsorSlot, mountSponsors } = ctx;
+  const { collection, doc, setDoc, getDoc, getDocs, query, orderBy, limit, where, serverTimestamp } = fs;
+
+  let cleanup = [];
+  const onLeave = (fn) => cleanup.push(fn);
+  const leave = () => { cleanup.forEach((f) => { try { f(); } catch {} }); cleanup = []; };
+
+  const cache = { mine: [], plays: [], preds: [], settings: {}, trivia: [], loaded: 0 };
+  const myName = () => (S.profile?.name || S.user?.displayName || "").trim().split(/\s+/)[0] || "Fan " + (S.user?.uid || "").slice(0, 4);
+  const mine = () => (S.user ? cache.mine : []);
+  const todayCount = (g) => mine().filter((p) => p.game === g && dayFromMs(+toDate(p.at)) === utcDay()).length;
+  const weekAgo = () => Date.now() - 7 * 864e5;
+
+  async function load(force = false) {
+    if (!force && Date.now() - cache.loaded < 20000) return;
+    cache.loaded = Date.now();
+    const safe = async (fn, d) => { try { return await fn(); } catch (e) { console.warn(e.message); return d; } };
+    const [plays, preds, set, tri, mineP] = await Promise.all([
+      safe(async () => (await getDocs(query(collection(db, "plays"), where("at", ">=", fs.Timestamp.fromMillis(weekAgo())), orderBy("at", "desc"), limit(2000)))).docs.map((d) => ({ id: d.id, ...d.data() })), cache.plays),
+      safe(async () => (await getDocs(query(collection(db, "predictions"), limit(1500)))).docs.map((d) => ({ id: d.id, ...d.data() })), cache.preds),
+      safe(async () => (await getDoc(doc(db, "settings", "play"))).data() || {}, cache.settings),
+      safe(async () => (await getDocs(query(collection(db, "trivia"), limit(100)))).docs.map((d) => ({ id: d.id, ...d.data() })), cache.trivia),
+      safe(async () => (S.user ? (await getDocs(query(collection(db, "plays"), where("uid", "==", S.user.uid), limit(300)))).docs.map((d) => ({ id: d.id, ...d.data() })) : []), cache.mine)
+    ]);
+    Object.assign(cache, { plays: plays.filter((p) => p.at), preds, settings: set, trivia: tri, mine: mineP.filter((p) => p.at) });
+  }
+
+  /* ---- scoring helpers ---- */
+  const predPoints = (p) => {
+    const m = S.matches.find((x) => x.id === p.matchId); if (!m || m.status !== "ft") return 0;
+    const h = m.homeScore ?? 0, a = m.awayScore ?? 0, out = h > a ? "H" : h < a ? "A" : "D";
+    let pts = p.pick === out ? 30 : 0;
+    if (pts && p.hs != null && p.as != null && +p.hs === h && +p.as === a) pts += 20;
+    return pts;
+  };
+  function board(sinceMs) {
+    const rows = new Map();
+    const row = (uid, name) => rows.get(uid) || rows.set(uid, { uid, name, pts: 0, plays: 0 }).get(uid);
+    cache.plays.forEach((p) => { if (+toDate(p.at) >= sinceMs) { const r = row(p.uid, p.name); r.pts += p.score || 0; r.plays++; } });
+    cache.preds.forEach((p) => { const pts = predPoints(p); const m = S.matches.find((x) => x.id === p.matchId); if (pts && m && +toDate(m.kickoff) >= sinceMs - 864e5) row(p.uid, p.name).pts += pts; });
+    return [...rows.values()].filter((r) => r.pts > 0).sort((a, b) => b.pts - a.pts);
+  }
+  function streak() {
+    const days = new Set(mine().map((p) => dayFromMs(+toDate(p.at))));
+    if (!days.size) return 0;
+    let d = new Date(), n = 0;
+    if (!days.has(utcDay(d))) d = new Date(Date.now() - 864e5);
+    while (days.has(utcDay(d))) { n++; d = new Date(+d - 864e5); }
+    return n;
+  }
+
+  /* ---- saving ---- */
+  async function save(game, score) {
+    if (!S.user) return { ok: false, why: "signin" };
+    await load(true);
+    const n = todayCount(game) + 1;
+    if (n > PER_DAY) return { ok: false, why: "limit" };
+    const s = Math.max(0, Math.min(GAMES[game].cap, Math.round(score)));
+    const id = `${S.user.uid}_${game}_${utcDay()}_${n}`;
+    try {
+      await setDoc(doc(db, "plays", id), { uid: S.user.uid, name: myName().slice(0, 30), game, score: s, n, at: serverTimestamp() });
+      const rec = { id, uid: S.user.uid, name: myName(), game, score: s, n, at: new Date() };
+      cache.plays.unshift(rec); cache.mine.push(rec);
+      return { ok: true, score: s, n };
+    } catch (e) { console.warn(e); return { ok: false, why: "error", msg: e.message }; }
+  }
+
+  /* ---------------- HUB ---------------- */
+  function hub() {
+    const st = cache.settings || {};
+    const week = board(weekAgo()), today = board(new Date().setUTCHours(0, 0, 0, 0));
+    const myRank = S.user ? week.findIndex((r) => r.uid === S.user.uid) : -1;
+    const myPts = myRank >= 0 ? week[myRank].pts : 0;
+    const open = S.matches.filter((m) => m.status === "scheduled" && toDate(m.kickoff) > Date.now());
+    const lb = (rows) => rows.length ? `<ol class="gm-lb">${rows.slice(0, 10).map((r, i) => `<li class="${r.uid === S.user?.uid ? "me" : ""}"><span class="n">${i + 1}</span><b>${esc(r.name || "Fan")}</b><small>${r.plays} play${r.plays === 1 ? "" : "s"}</small><span class="v">${r.pts}</span></li>`).join("")}</ol>` : `<div class="empty small">No scores yet. Be the first on the board!</div>`;
+    return pageHead("Play & Win", "Games, puzzles and predictions. Climb the weekly board and win sponsor prizes.") + `
+    <section class="section"><div class="wrap">
+      <div class="gm-prize"><div><span class="gm-tag">THIS WEEK'S PRIZE</span><h3>${esc(st.prize || "Top player of the week wins a prize from our sponsors")}</h3>${st.sponsor ? `<p>Presented by ${st.link ? `<a href="${esc(st.link)}" target="_blank" rel="sponsored noopener">${esc(st.sponsor)}</a>` : `<b>${esc(st.sponsor)}</b>`}</p>` : `<p>Play every day to climb the board. The leaderboard resets every week.</p>`}</div>
+        <div class="gm-me">${S.user ? `<b>${myPts}</b><small>your points this week${myRank >= 0 ? ` · #${myRank + 1}` : ""}</small><span class="gm-streak">🔥 ${streak()} day streak</span>` : `<button class="btn btn-primary" data-act="signin">Sign in to save scores</button>`}</div></div>
+      <div class="gm-grid">${Object.entries(GAMES).map(([k, g]) => {
+        const left = S.user ? Math.max(0, PER_DAY - todayCount(k)) : PER_DAY;
+        return `<a class="gm-card" href="#/play/${k}"><span class="ic">${g.icon}</span><h3>${g.name}</h3><p>${g.blurb}</p><span class="gm-left ${left ? "" : "out"}">${left ? `${left} scored play${left === 1 ? "" : "s"} left today` : "Practice only today"}</span></a>`;
+      }).join("")}
+        <a class="gm-card" href="#/play/predict"><span class="ic">🔮</span><h3>Predict & Win</h3><p>Pick the result before kick-off. 30 pts for the winner, +20 for the exact score.</p><span class="gm-left">${open.length} match${open.length === 1 ? "" : "es"} open</span></a>
+      </div>
+      <div class="split" style="margin-top:22px"><div class="card"><div class="date-head">🏆 This week</div>${lb(week)}</div><div class="card"><div class="date-head">⚡ Today</div>${lb(today)}</div></div>
+      <div style="margin-top:22px">${sponsorSlot({ compact: true })}</div>
+      <p class="small muted" style="margin-top:14px">Each game gives up to ${PER_DAY} scored plays per day. Extra plays are for practice. Organisers check the board before giving prizes.</p>
+    </div></section>`;
+  }
+
+  /* ---------------- GAME SHELL ---------------- */
+  const INFO = (k) => (k === "predict" ? { icon: "🔮", name: "Predict & Win" } : GAMES[k]);
+  const shell = (key, body) => `<section class="page-head gm-head"><div class="wrap"><a class="small" href="#/play" style="color:#fff;opacity:.8">← All games</a><h1>${INFO(key).icon} ${INFO(key).name}</h1></div></section>
+    <section class="section"><div class="wrap gm-wrap"><div class="gm-meta" id="gmMeta"></div><div id="gmStage" class="gm-stage">${body || ""}</div></div></section>`;
+  function meta(key) {
+    const left = S.user ? Math.max(0, PER_DAY - todayCount(key)) : 0;
+    $meta().innerHTML = S.user ? (left ? `<span>✅ Scored play: <b>${PER_DAY - left + 1}</b> of ${PER_DAY} today</span>` : `<span>🎯 Practice mode: today's scored plays are used up. Come back tomorrow.</span>`) : `<span>👤 Playing as guest. <span role="button" tabindex="0" data-act="signin" style="text-decoration:underline;cursor:pointer;font-weight:700">Sign in</span> to save your score.</span>`;
+  }
+  const $meta = () => document.getElementById("gmMeta");
+  const stage = () => document.getElementById("gmStage");
+
+  async function finish(key, score, extra = "") {
+    const r = await save(key, score);
+    const msg = r.ok ? `<p class="gm-saved">✅ Saved to the leaderboard${r.n < PER_DAY ? ` · ${PER_DAY - r.n} scored play${PER_DAY - r.n === 1 ? "" : "s"} left today` : " · that was your last scored play today"}</p>`
+      : r.why === "signin" ? `<p class="gm-saved warn">Sign in to save this score. <button class="btn btn-sm btn-primary" data-act="signin">Sign in</button></p>`
+      : r.why === "limit" ? `<p class="gm-saved warn">Practice round: you've used today's ${PER_DAY} scored plays.</p>` : `<p class="gm-saved warn">Could not save the score${r.msg ? " (" + esc(r.msg) + ")" : ""}.</p>`;
+    stage().innerHTML = `<div class="gm-end"><div class="gm-big">${Math.round(score)}</div><div class="muted">points</div>${extra}${msg}
+      <div class="gm-actions"><button class="btn btn-primary" id="gmAgain">▶ Play again</button><a class="btn btn-light" href="#/play">All games</a><button class="btn btn-light" id="gmShare">Share</button></div></div>`;
+    $("#gmAgain").onclick = () => { meta(key); RUN[key](); };
+    $("#gmShare").onclick = async () => {
+      const text = `I scored ${Math.round(score)} in ${GAMES[key].name} on SSOHIS Olympics. Can you beat me?`;
+      try { if (navigator.share) await navigator.share({ title: "SSOHIS Olympics", text, url: location.origin + location.pathname + "#/play/" + key }); else { await navigator.clipboard.writeText(text + " " + location.href); toast("Copied. Paste it to your friends!"); } } catch {}
+    };
+    meta(key);
+    cache.loaded = 0;
+  }
+  const $ = (s, el = document) => el.querySelector(s);
+
+  /* ---------------- scratch foil ---------------- */
+  function foil(box, onDone, label = "?") {
+    const c = document.createElement("canvas"); c.width = c.height = 120; c.className = "gm-foil"; box.appendChild(c);
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 120, 120); g.addColorStop(0, "#9b8cff"); g.addColorStop(.5, "#5b21d6"); g.addColorStop(1, "#2a0f6b");
+    x.fillStyle = g; x.fillRect(0, 0, 120, 120);
+    x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 6; for (let i = -120; i < 240; i += 24) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 120, 120); x.stroke(); }
+    x.fillStyle = "rgba(255,255,255,.9)"; x.font = "800 46px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(label, 60, 62);
+    x.globalCompositeOperation = "destination-out";
+    let down = false, done = false, last = 0;
+    const at = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 120 / r.width, (e.clientY - r.top) * 120 / r.height]; };
+    const dot = (e) => { const [px, py] = at(e); x.beginPath(); x.arc(px, py, 15, 0, 7); x.fill(); };
+    const check = () => {
+      if (done) return;
+      const d = x.getImageData(0, 0, 120, 120).data; let clear = 0, n = 0;
+      for (let i = 3; i < d.length; i += 16) { n++; if (d[i] < 40) clear++; }
+      if (clear / n > .45) reveal();
+    };
+    const reveal = () => { if (done) return; done = true; c.classList.add("off"); setTimeout(() => c.remove(), 350); onDone(); };
+    c.addEventListener("pointerdown", (e) => { down = true; c.setPointerCapture?.(e.pointerId); dot(e); e.preventDefault(); });
+    c.addEventListener("pointermove", (e) => { if (!down) return; dot(e); if (Date.now() - last > 120) { last = Date.now(); check(); } e.preventDefault(); });
+    const up = () => { if (down) { down = false; check(); } };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    return { reveal, get done() { return done; } };
+  }
+
+  /* ---------------- 1. scratch & match ---------------- */
+  function runScratch() {
+    const win = Math.random() < .38;
+    let cells;
+    if (win) {
+      const w = pick([...SYMBOLS, ...SYMBOLS.slice(2), ...SYMBOLS.slice(2)]);
+      const others = shuffle(SYMBOLS.filter((s) => s !== w));
+      const rest = []; const cnt = {};
+      while (rest.length < 6) { const s = pick(others); if ((cnt[s[0]] || 0) < 2) { cnt[s[0]] = (cnt[s[0]] || 0) + 1; rest.push(s); } }
+      cells = shuffle([w, w, w, ...rest]);
+    } else {
+      cells = []; const cnt = {};
+      while (cells.length < 9) { const s = pick(SYMBOLS); if ((cnt[s[0]] || 0) < 2) { cnt[s[0]] = (cnt[s[0]] || 0) + 1; cells.push(s); } }
+    }
+    const tally = {}; cells.forEach((s) => (tally[s[0]] = (tally[s[0]] || 0) + 1));
+    const triple = SYMBOLS.find((s) => tally[s[0]] >= 3);
+    const score = triple ? triple[2] : 10;
+    let open = 0;
+    stage().innerHTML = `<p class="muted center">Scratch every box with your finger or mouse. Match 3 of the same to win.</p><div class="gm-scratch">${cells.map((s) => `<div class="gm-box"><span class="sy">${s[0]}</span><small>${s[1]}</small></div>`).join("")}</div><div class="center" style="margin-top:14px"><button class="btn btn-light btn-sm" id="gmAll">Reveal all</button></div>`;
+    const foils = [...stage().querySelectorAll(".gm-box")].map((b) => foil(b, () => { open++; if (open === 9) setTimeout(end, 500); }));
+    $("#gmAll").onclick = () => foils.forEach((f) => f.reveal());
+    function end() {
+      const extra = triple ? `<p class="gm-win">🎉 Three ${triple[0]} ${triple[1]}!</p>` : `<p class="muted">No match this time. 10 points for playing.</p>`;
+      finish("scratch", score, extra);
+    }
+  }
+
+  /* ---------------- 2. name the star ---------------- */
+  function runStar() {
+    const own = S.players.filter((p) => p.name && p.name.replace(/[^A-Za-z]/g, "").length >= 4).map((p) => [p.name.toUpperCase().replace(/[^A-Z ]/g, "").trim().split(/\s+/).slice(0, 2).join(" "), `SSOHIS player · ${team(p.teamId).name}`]).filter((x) => x[0].replace(/ /g, "").length <= 13);
+    const [name, hint] = pick(Math.random() < .45 && own.length >= 3 ? own : LEGENDS);
+    const letters = name.split("");
+    let revealed = 0, wrong = 0, over = false;
+    stage().innerHTML = `<p class="muted center">${esc(hint)}. Scratch letters to reveal them, then type your guess. Fewer scratches = more points.</p>
+      <div class="gm-name">${letters.map((ch) => ch === " " ? `<span class="gap"></span>` : `<div class="gm-box sm"><span class="sy">${ch}</span></div>`).join("")}</div>
+      <div class="gm-guess"><input id="gsIn" placeholder="Type the name…" autocomplete="off" autocapitalize="characters"><button class="btn btn-primary" id="gsGo">Guess</button></div>
+      <p class="center small" id="gsMsg"></p><div class="center"><button class="btn btn-light btn-sm" id="gsGive">I give up</button></div>`;
+    [...stage().querySelectorAll(".gm-box")].forEach((b) => foil(b, () => { revealed++; }, "?"));
+    const norm = (s) => s.toUpperCase().replace(/[^A-Z]/g, "");
+    const end = (won) => {
+      if (over) return; over = true;
+      stage().querySelectorAll(".gm-foil").forEach((f) => f.remove());
+      const sc = won ? Math.max(30, 300 - revealed * 22 - wrong * 50) : 0;
+      finish("star", sc, `<p class="${won ? "gm-win" : "muted"}">${won ? "🎉 Correct!" : "It was"} <b>${esc(name)}</b></p>`);
+    };
+    $("#gsGo").onclick = () => {
+      const g = norm($("#gsIn").value); if (!g) return;
+      if (g === norm(name)) return end(true);
+      wrong++; $("#gsIn").value = ""; $("#gsMsg").textContent = wrong >= 3 ? "" : `Not quite. ${3 - wrong} guess${3 - wrong === 1 ? "" : "es"} left.`;
+      if (wrong >= 3) end(false);
+    };
+    $("#gsIn").onkeydown = (e) => e.key === "Enter" && $("#gsGo").click();
+    $("#gsGive").onclick = () => end(false);
+  }
+
+  /* ---------------- 3. trivia ---------------- */
+  function runTrivia() {
+    const custom = (cache.trivia || []).filter((t) => t.q && Array.isArray(t.options) && t.options.length >= 2 && Number.isInteger(t.answer)).map((t) => [t.q, t.options, t.answer]);
+    const done = S.matches.filter((m) => m.status === "ft" && (m.homeScore ?? 0) !== (m.awayScore ?? 0));
+    const dyn = shuffle(done).slice(0, 2).map((m) => { const h = team(m.homeId).name, a = team(m.awayId).name; const w = m.homeScore > m.awayScore ? h : a; const pool = shuffle(S.teams.map((t) => t.name).filter((n) => n !== w)).slice(0, 3); if (pool.length < 3) return null; const opts = shuffle([w, ...pool]); return [`${h} played ${a} at SSOHIS Olympics. Who won?`, opts, opts.indexOf(w)]; }).filter(Boolean);
+    const qs = shuffle([...QUIZ, ...custom]).slice(0, 5 - Math.min(dyn.length, 1)).concat(dyn.slice(0, 1)).map(([q, o, a]) => { const idx = shuffle(o.map((_, i) => i)); return [q, idx.map((i) => o[i]), idx.indexOf(a)]; });
+    let i = 0, score = 0, right = 0, t0 = 0, timer = null;
+    onLeave(() => clearInterval(timer));
+    const ask = () => {
+      const [q, opts, ans] = qs[i]; let left = 15; t0 = Date.now();
+      stage().innerHTML = `<div class="gm-q"><div class="gm-qtop"><span>Question ${i + 1} / ${qs.length}</span><span class="gm-time" id="tvT">15</span></div><div class="gm-bar"><i id="tvB"></i></div><h3>${esc(q)}</h3><div class="gm-opts">${opts.map((o, k) => `<button class="gm-opt" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`;
+      clearInterval(timer);
+      timer = setInterval(() => { left = 15 - Math.floor((Date.now() - t0) / 1000); $("#tvT") && ($("#tvT").textContent = Math.max(0, left)); $("#tvB") && ($("#tvB").style.width = Math.max(0, (15000 - (Date.now() - t0)) / 150) + "%"); if (left <= 0) choose(-1); }, 200);
+      const choose = (k) => {
+        clearInterval(timer);
+        const bonus = Math.round(Math.max(0, 15 - (Date.now() - t0) / 1000) / 15 * 10);
+        stage().querySelectorAll(".gm-opt").forEach((b) => { b.disabled = true; const kk = +b.dataset.k; if (kk === ans) b.classList.add("ok"); else if (kk === k) b.classList.add("bad"); });
+        if (k === ans) { score += 20 + bonus; right++; }
+        setTimeout(() => { i++; i < qs.length ? ask() : finish("trivia", score, `<p class="muted">${right} of ${qs.length} correct</p>`); }, 900);
+      };
+      stage().querySelectorAll(".gm-opt").forEach((b) => (b.onclick = () => choose(+b.dataset.k)));
+    };
+    ask();
+  }
+
+  /* ---------------- 4. penalty shootout ---------------- */
+  function runPenalty() {
+    const Z = ["TL", "TM", "TR", "BL", "BM", "BR"];
+    let kick = 0, goals = 0, score = 0, busy = false;
+    const draw = (msg = "Tap where you want to shoot") => {
+      stage().innerHTML = `<div class="gm-pk"><div class="gm-pkTop"><span>Kick ${Math.min(kick + 1, 5)} / 5</span><span>⚽ ${goals} goal${goals === 1 ? "" : "s"}</span></div>
+        <div class="gm-goal" id="pkGoal">${Z.map((z) => `<button class="gm-zone" data-z="${z}" aria-label="Shoot ${z}"></button>`).join("")}<div class="gm-keeper" id="pkKeeper">🧤</div><div class="gm-ball" id="pkBall">⚽</div></div>
+        <p class="center" id="pkMsg">${msg}</p><div class="gm-dots">${[0, 1, 2, 3, 4].map((n) => `<i class="${n < kick ? "done" : ""}"></i>`).join("")}</div></div>`;
+      stage().querySelectorAll(".gm-zone").forEach((b) => (b.onclick = () => shoot(b.dataset.z)));
+    };
+    const pos = { TL: [17, 25], TM: [50, 25], TR: [83, 25], BL: [17, 72], BM: [50, 72], BR: [83, 72] };
+    function shoot(z) {
+      if (busy) return; busy = true;
+      const dive = pick(Z), miss = Math.random() < .1;
+      const ball = $("#pkBall"), kp = $("#pkKeeper"), p = pos[z], kpos = pos[dive];
+      ball.style.cssText = `left:${miss ? p[0] + (p[0] < 50 ? -26 : 26) : p[0]}%;top:${miss ? -14 : p[1]}%;transform:translate(-50%,-50%) scale(.55)`;
+      kp.style.cssText = `left:${kpos[0]}%;top:${kpos[1]}%;transform:translate(-50%,-50%) rotate(${kpos[0] < 50 ? -25 : kpos[0] > 50 ? 25 : 0}deg)`;
+      const saved = dive === z && !miss;
+      setTimeout(() => {
+        let msg;
+        if (miss) msg = "😬 Off the post. Wide!";
+        else if (saved) msg = "🧤 Saved by the keeper!";
+        else { goals++; score += 10 + (z[0] === "T" && z[1] !== "M" ? 5 : 0); msg = z[0] === "T" && z[1] !== "M" ? "🔥 TOP CORNER! +15" : "⚽ GOAL! +10"; }
+        $("#pkMsg").textContent = msg; kick++;
+        setTimeout(() => { busy = false; kick >= 5 ? finish("penalty", score, `<p class="muted">${goals} goal${goals === 1 ? "" : "s"} from 5 kicks</p>`) : draw(); }, 1100);
+      }, 650);
+    }
+    draw();
+  }
+
+  /* ---------------- 5. memory ---------------- */
+  function runMemory() {
+    const cards = shuffle([...EMOJI_PAIRS.slice(0, 6), ...EMOJI_PAIRS.slice(0, 6)]);
+    let first = null, lock = false, moves = 0, found = 0; const t0 = Date.now();
+    stage().innerHTML = `<div class="gm-pkTop"><span>Moves: <b id="mmM">0</b></span><span>Pairs: <b id="mmP">0</b> / 6</span></div><div class="gm-mem">${cards.map((c, i) => `<button class="gm-card-m" data-i="${i}"><span class="f">${c}</span><span class="b">?</span></button>`).join("")}</div>`;
+    stage().querySelectorAll(".gm-card-m").forEach((b) => (b.onclick = () => {
+      if (lock || b.classList.contains("up") || b.classList.contains("ok")) return;
+      b.classList.add("up");
+      if (!first) { first = b; return; }
+      moves++; $("#mmM").textContent = moves;
+      if (cards[+first.dataset.i] === cards[+b.dataset.i]) {
+        first.classList.add("ok"); b.classList.add("ok"); first = null; found++; $("#mmP").textContent = found;
+        if (found === 6) { const secs = Math.round((Date.now() - t0) / 1000); setTimeout(() => finish("memory", 200 - Math.max(0, moves - 6) * 10 - Math.max(0, secs - 20), `<p class="muted">${moves} moves · ${secs}s</p>`), 600); }
+      } else { lock = true; const a = first; first = null; setTimeout(() => { a.classList.remove("up"); b.classList.remove("up"); lock = false; }, 800); }
+    }));
+  }
+
+  /* ---------------- predictions ---------------- */
+  function runPredict() {
+    const open = S.matches.filter((m) => m.status === "scheduled" && toDate(m.kickoff) > Date.now()).sort((a, b) => toDate(a.kickoff) - toDate(b.kickoff));
+    const myPreds = new Map(cache.preds.filter((p) => p.uid === S.user?.uid).map((p) => [p.matchId, p]));
+    const past = S.matches.filter((m) => myPreds.has(m.id) && m.status === "ft");
+    const label = { H: "Home win", D: "Draw", A: "Away win" };
+    stage().innerHTML = `<p class="muted center">Pick the result before kick-off. You can't change a pick once it is locked in.</p>
+      ${open.length ? open.map((m) => { const p = myPreds.get(m.id); return `<div class="card card-pad gm-pred" data-m="${esc(m.id)}"><div class="gm-pteams"><b>${esc(team(m.homeId).name)}</b><span>vs</span><b>${esc(team(m.awayId).name)}</b></div><div class="small muted center">${esc(ctx.fmtShort(m.kickoff))} · ${esc(ctx.fmtTime(m.kickoff))}</div>
+        ${p ? `<p class="gm-saved center">✅ Your pick: <b>${label[p.pick]}</b>${p.hs != null ? ` (${p.hs}-${p.as})` : ""}</p>` : `<div class="gm-picks"><button data-p="H">${esc(team(m.homeId).short || "Home")} win</button><button data-p="D">Draw</button><button data-p="A">${esc(team(m.awayId).short || "Away")} win</button></div>
+        <div class="gm-score"><input type="number" min="0" max="30" placeholder="0" class="hs"> <span>-</span> <input type="number" min="0" max="30" placeholder="0" class="as"> <small class="muted">exact score (optional, +20)</small></div>`}</div>`; }).join("") : `<div class="empty">No upcoming matches to predict right now. Check back when fixtures are added.</div>`}
+      ${past.length ? `<h3 style="margin-top:20px">Your results</h3>${past.map((m) => { const p = myPreds.get(m.id), pts = predPoints(p); return `<div class="match-row" style="grid-template-columns:1fr auto"><div><b>${esc(team(m.homeId).short || team(m.homeId).name)} ${m.homeScore ?? 0}-${m.awayScore ?? 0} ${esc(team(m.awayId).short || team(m.awayId).name)}</b><br><small class="muted">You picked ${label[p.pick]}</small></div><b style="color:${pts ? "#0a8a4a" : "#999"}">+${pts}</b></div>`; }).join("")}` : ""}`;
+    stage().querySelectorAll(".gm-pred [data-p]").forEach((b) => (b.onclick = async () => {
+      if (!S.user) return openAuth();
+      const box = b.closest(".gm-pred"), mid = box.dataset.m, m = S.matches.find((x) => x.id === mid);
+      if (!m || toDate(m.kickoff) <= Date.now()) return toast("This match has already kicked off.", true);
+      const hs = box.querySelector(".hs").value, as = box.querySelector(".as").value;
+      const data = { uid: S.user.uid, name: myName().slice(0, 30), matchId: mid, pick: b.dataset.p, at: serverTimestamp() };
+      if (hs !== "" && as !== "") { data.hs = Math.max(0, Math.min(30, Math.floor(+hs))); data.as = Math.max(0, Math.min(30, Math.floor(+as))); }
+      try { await setDoc(doc(db, "predictions", `${S.user.uid}_${mid}`), data); cache.preds.push({ id: `${S.user.uid}_${mid}`, ...data, at: new Date() }); toast("🔮 Prediction locked in!"); runPredict(); }
+      catch (e) { toast(/permission/i.test(e.message) ? "Predictions are closed for this match, or you already predicted it." : e.message, true); }
+    }));
+  }
+
+  const RUN = { scratch: runScratch, star: runStar, trivia: runTrivia, penalty: runPenalty, memory: runMemory, predict: runPredict };
+
+  /* ---------------- route ---------------- */
+  function play(id) {
+    leave();
+    if (!id || !RUN[id]) return hub();
+    return shell(id, "");
+  }
+  play.after = async (id) => {
+    if (!id || !RUN[id]) { await load(); const v = document.getElementById("view"); if (v && /^#\/play\/?$/.test(location.hash)) { v.innerHTML = hub(); mountSponsors(); } return; }
+    await load();
+    if (parse() !== id) return;
+    if (id !== "predict") meta(id); else $meta().innerHTML = "";
+    RUN[id]();
+  };
+  const parse = () => (location.hash.split("/")[2] || "").split("?")[0];
+  play.stop = leave;
+  return { play, load, cache };
+}
+
+return { initGames, GAMES };
+})();
+
 /* ======================= public site ======================= */
 await (async () => {
 // ===================== SSOHIS OLYMPICS — public site =====================
@@ -1541,6 +2021,7 @@ function home() {
     </div>
     ${feat ? featureCard(feat) : `<div class="feature-match"><p>No matches scheduled yet.</p></div>`}
   </div></section>
+  <section class="section" style="padding-bottom:0"><div class="wrap"><a class="gm-promo" href="#/play" style="text-decoration:none"><span class="ic">🎮</span><div><b>Play & Win</b>Scratch cards, trivia, penalty shootout and match predictions. Climb the weekly board and win sponsor prizes.</div><span class="btn btn-dark">Play now</span></a></div></section>
 
   <section class="section"><div class="wrap">${sponsorSlot()}</div></section>
 
@@ -1816,6 +2297,7 @@ function ensurePlayer(m) {
     el = playerEl = document.createElement("div");
     el.id = "live-player"; el.className = "player"; el.dataset.mid = m.id;
     el.innerHTML = `<span class="badge"></span><span class="viewers" hidden></span><video playsinline controls></video><div class="overlay"></div>`;
+    attachStage(el);
     if (!NO_CONFIG) liveCountUnsub = onSnapshot(doc(db, "live", m.id), (s) => {
       const n = s.data()?.viewers || 0, v = $(".viewers", el);
       v.hidden = !s.data()?.active; v.textContent = `👁 ${n} watching`;
@@ -1994,8 +2476,10 @@ support.after = () => {
 };
 
 /* ---------------- router ---------------- */
-const routes = { "": home, fixtures, results, tables, stats: statsPage, highlights, teams: teamsPage, team: teamPage, player: playerPage, match: matchPage, advertise, wallet, support };
-const FORM_ROUTES = new Set(["advertise", "support"]); // don't wipe what the user is typing
+const G = initGames({ S, db, fs, toast, esc, pageHead, openAuth: (...a) => openAuth(...a), toDate, team, sponsorSlot, mountSponsors: () => mountSponsors(), fmtShort, fmtTime });
+const play = G.play;
+const routes = { "": home, play, fixtures, results, tables, stats: statsPage, highlights, teams: teamsPage, team: teamPage, player: playerPage, match: matchPage, advertise, wallet, support };
+const FORM_ROUTES = new Set(["advertise", "support", "play"]); // don't wipe what the user is typing
 function parse() {
   const [path, qs] = (location.hash.slice(1) || "/").split("?");
   const parts = path.split("/").filter(Boolean);
@@ -2338,4 +2822,4 @@ const SportFx = (() => {
 
   </script>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  </html>
+                                                                                                                                                                                    </html>
