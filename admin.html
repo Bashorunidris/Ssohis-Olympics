@@ -475,6 +475,12 @@ html.show-splash #splash{display:grid}
 .ember{animation:ember 2s 1.6s ease-out infinite}
 .ember.e2{animation-delay:2.1s}.ember.e3{animation-delay:2.6s}.ember.e4{animation-delay:3.1s}
 
+.topby{display:flex;align-items:center;justify-content:center;gap:8px;background:#0a0620;color:#fff;padding:5px 12px;font-size:11px}
+.topby small{letter-spacing:2px;font-weight:700;opacity:.65;font-size:10px}
+.topby img{height:18px;width:auto;border-radius:4px}
+.topby b{letter-spacing:2px;font-size:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:140px;border:1.5px solid var(--line,#d9d3f0);background:#fff;color:inherit;border-radius:10px;padding:10px 12px;font:700 14px inherit;cursor:pointer}.seg button.on{background:#4a1aa8;border-color:#4a1aa8;color:#fff}
+
 /* ---------- admin ---------- */
 /* Admin dashboard */
 body.admin{background:#f1f0f6}
@@ -676,7 +682,7 @@ const SPORTS = {
 const SPLASH_VIDEOS = [];
 
 /* ======================= firebase + payments ======================= */
-const { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db } = await (async () => {
+const { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, redeemBanner, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, CODE_RE, cleanCode, app, auth, db } = await (async () => {
 // Firebase init + shared helpers (used by both the public site and admin)
 const NO_CONFIG = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_");
 
@@ -932,6 +938,23 @@ async function completeReturnedPayment(user) {
   return fulfil(p, tid, user);
 }
 
+/** Advertiser verification code: 7 characters = 2 digits + 3 letters + 2 symbols. Alternative to paying online (e.g. paid in person). */
+const CODE_RE = /^(?=(?:.*\d){2}(?!.*\d))(?=(?:.*[A-Z]){3}(?!.*[A-Z]))(?=(?:.*[@#%&*!?]){2}(?!.*[@#%&*!?]))[0-9A-Z@#%&*!?]{7}$/;
+const cleanCode = (c) => String(c || "").replace(/\s+/g, "").toUpperCase();
+async function redeemBanner(code, data, user) {
+  const { doc, writeBatch, serverTimestamp, Timestamp } = fs;
+  if (!user) throw new Error("Please sign in first.");
+  code = cleanCode(code);
+  if (!CODE_RE.test(code)) throw new Error("A verification code is 7 characters: 2 numbers, 3 letters and 2 symbols.");
+  const { meta } = buildPayment("banner", data);
+  const ref = doc(fs.collection(db, "banners")), now = Date.now();
+  const b = writeBatch(db);
+  b.set(ref, { ...meta, uid: user.uid, active: true, via: "code", code, startAt: Timestamp.fromMillis(now), endAt: Timestamp.fromMillis(now + PRICES.bannerDays * 864e5), createdAt: serverTimestamp() });
+  b.set(doc(db, "codeUses", code), { uid: user.uid, bannerId: ref.id, brand: meta.brand, email: user.email || "", at: serverTimestamp() });
+  try { await b.commit(); }
+  catch (e) { throw new Error(/permission/i.test(e.message || e.code) ? "That code is not valid, or it has already been used." : e.message); }
+}
+
 /** Spend 50 coins to unlock a match stream (free if the match is marked free). */
 async function unlockStream(user, match, balance) {
   const { doc, writeBatch, serverTimestamp, increment } = fs;
@@ -959,7 +982,7 @@ async function voteMotm(user, match, playerId, n, balance) {
   return balance - cost;
 }
 
-return { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, app, auth, db };
+return { fs, authApi, toast, matchMs, matchPlan, lenText, matchMinute, matchClock, uploadToCloudinary, cld, getPendingPayment, pay, resumePayment, completeReturnedPayment, redeemBanner, unlockStream, voteMotm, NO_CONFIG, isAdminEmail, $, $$, esc, toDate, fmtTime, fmtDay, fmtShort, dayKey, naira, initials, videoPoster, forgetPendingPayment, CODE_RE, cleanCode, app, auth, db };
 })();
 
 /* ======================= stats ======================= */
@@ -1359,7 +1382,7 @@ const ADMIN_LOGIN = { get email() { return (ADMIN_LOGINS.find((l) => l.email.toL
 
 const { collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp, Timestamp, increment } = fs;
 
-const A = { teams: [], players: [], matches: [], events: [], highlights: [], banners: [], payments: [], registrations: [], donations: [] };
+const A = { codeUses: [], teams: [], players: [], matches: [], events: [], highlights: [], banners: [], payments: [], registrations: [], donations: [] };
 let tab = "dashboard", editMatchId = null, playerFilter = "all";
 const team = (id) => A.teams.find((t) => t.id === id) || { name: "TBD", short: "TBD", color: "#999" };
 const player = (id) => A.players.find((p) => p.id === id) || { name: "Unknown" };
@@ -1464,6 +1487,7 @@ function subscribe() {
   live("events", query(collection(db, "events"), orderBy("date", "desc")));
   live("highlights", query(collection(db, "highlights"), orderBy("createdAt", "desc")));
   live("banners", query(collection(db, "banners"), orderBy("endAt", "desc")));
+  live("codeUses", query(collection(db, "codeUses"), orderBy("at", "desc")));
   live("payments", query(collection(db, "payments"), orderBy("createdAt", "desc"), limit(300)));
 }
 let rT;
@@ -1576,9 +1600,12 @@ const DYN = {
     const now = new Date();
     return A.banners.length ? `<ul class="alist">${A.banners.map((b) => {
       const st = toDate(b.endAt) < now ? "expired" : b.active === false ? "paused" : "active";
-      return `<li><img class="thumb" src="${esc(b.videoUrl ? videoPoster(b.videoUrl) : cld(b.imageUrl, "w_240,h_80,c_fill"))}" alt=""><span class="grow"><b>${esc(b.brand)}</b> <span class="status ${st}">${st}</span>${b.videoUrl ? " 🎬" : ""}${b.htOk === false ? " <small class=\"muted\">(no ad breaks)</small>" : ""}<br><small class="muted">Ends ${fmtShort(b.endAt)} ${fmtTime(b.endAt)} · ${b.txRef ? "Paid" : "Added by admin"}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener">link</a>` : ""}</small></span>
+      return `<li><img class="thumb" src="${esc(b.videoUrl ? videoPoster(b.videoUrl) : cld(b.imageUrl, "w_240,h_80,c_fill"))}" alt=""><span class="grow"><b>${esc(b.brand)}</b> <span class="status ${st}">${st}</span>${b.videoUrl ? " 🎬" : ""}${b.htOk === false ? " <small class=\"muted\">(no ad breaks)</small>" : ""}<br><small class="muted">Ends ${fmtShort(b.endAt)} ${fmtTime(b.endAt)} · ${b.txRef ? "Paid online" : b.via === "code" ? "Verification code " + esc(b.code) : "Added by admin"}${b.link ? ` · <a href="${esc(b.link)}" target="_blank" rel="noopener">link</a>` : ""}</small></span>
         <span class="acts"><button class="btn btn-sm btn-light" data-act="ban-ht" data-id="${esc(b.id)}">${b.htOk === false ? "Allow in ad breaks" : "Hide from ad breaks"}</button><button class="btn btn-sm btn-light" data-act="ban-extend" data-id="${esc(b.id)}">+${PRICES.bannerDays} days</button>${st !== "expired" ? `<button class="btn btn-sm btn-light" data-act="ban-toggle" data-id="${esc(b.id)}">${st === "paused" ? "Resume" : "Pause"}</button>` : ""}<button class="btn btn-sm btn-light" data-act="del" data-col="banners" data-id="${esc(b.id)}">Delete</button></span></li>`;
     }).join("")}</ul>` : `<div class="empty">No banners yet.</div>`;
+  },
+  codesUsed() {
+    return A.codeUses.length ? `<ul class="alist">${A.codeUses.map((c) => `<li><span class="grow"><b>${esc(c.id)}</b> · ${esc(c.brand || "")}<br><small class="muted">${esc(c.email || "")} · ${fmtShort(c.at)} ${fmtTime(c.at)}</small></span><span class="acts"><button class="btn btn-sm btn-light" data-act="del" data-col="codeUses" data-id="${esc(c.id)}">Free this code</button></span></li>`).join("")}</ul>` : `<div class="empty">No verification code used yet (${10} codes available).</div>`;
   },
   moneyKpis() {
     const ok = A.payments.filter((p) => p.status === "successful");
@@ -1688,7 +1715,16 @@ const TABS = {
           <div class="row">
             <label class="field"><span>Quality</span><select id="stQuality">${Object.entries(QUALITY).map(([k, q]) => `<option value="${k}" ${k === B.quality ? "selected" : ""}>${q.label}</option>`).join("")}</select></label>
           </div>
-          <p class="small muted" style="margin:0">Your camera is sent to Cloudinary in short clips and viewers watch from there, so any number of people can watch on any network. They see the match about 15 to 25 seconds behind. You only need a steady upload of about 1 Mbps. Keep this page open and the screen on.</p>
+          <h3 style="margin:14px 0 8px">Camera position</h3>
+          <p class="small muted" style="margin-top:0">Place the picture the way you want it. Viewers see exactly what the preview shows.</p>
+          <div class="row">
+            <label class="field"><span>Shape</span><select id="vwOrient"><option value="auto">Same as camera</option><option value="landscape">Wide (landscape)</option><option value="portrait">Tall (portrait)</option></select></label>
+            <label class="field"><span>Picture</span><select id="vwFit"><option value="fill">Fill the frame</option><option value="fit">Show everything</option></select></label>
+          </div>
+          <div class="row" style="margin-bottom:10px"><button type="button" class="btn btn-light" id="vwRot">↻ Rotate 90°</button><button type="button" class="btn btn-light" id="vwMir">⇋ Mirror</button><button type="button" class="btn btn-light" id="vwReset">Reset</button></div>
+          <label class="field"><span>Zoom <b id="vwZoomV">1×</b></span><input type="range" id="vwZoom" min="1" max="4" step="0.05" value="1"></label>
+          <div class="row"><label class="field"><span>Move left / right</span><input type="range" id="vwPx" min="-1" max="1" step="0.02" value="0"></label><label class="field"><span>Move up / down</span><input type="range" id="vwPy" min="-1" max="1" step="0.02" value="0"></label></div>
+          <p class="small muted" style="margin:10px 0 0">Your camera is sent to Cloudinary in short clips and viewers watch from there, so any number of people can watch on any network. They see the match about 15 to 25 seconds behind. You only need a steady upload of about 1 Mbps. Keep this page open and the screen on.</p>
         </div>
         <div data-dyn="studioScore"></div>
       </div>
@@ -1752,7 +1788,8 @@ const TABS = {
       <label class="field"><span>Picture or short video (video plays without sound)</span><input name="image" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" required></label>
       <label class="small"><input type="checkbox" name="htOk" checked> Also show during half-time ad breaks</label><br><br>
       <button class="btn btn-primary">Publish banner</button></form></details>
-    <div class="card" data-dyn="bannersList"></div>`,
+    <div class="card" data-dyn="bannersList"></div>
+    <div class="card" style="margin-top:18px"><div class="date-head">Verification codes used (${"10"} codes, one banner each)</div><div data-dyn="codesUsed"></div><p class="small muted" style="margin:10px 18px">Advertisers who paid in person enter their code on the Advertise page instead of paying online. "Free this code" lets it be used again (the banner it created stays until you delete it).</p></div>`,
 
   money: () => `<div class="ptitle"><h1>Payments</h1></div>
     <div class="kpis" data-dyn="moneyKpis"></div>
@@ -2085,13 +2122,60 @@ document.addEventListener("change", async (e) => {
 
 /* ===================== LIVE STUDIO ===================== */
 let studioPick = null;
-const B = { stream: null, bc: null, matchId: null, facing: "environment", muted: false, quality: "low", maxViewers: 25, rec: null, chunks: [], clip: null, wake: null };
+const VIEW0 = { orient: "auto", fit: "fill", rot: 0, mirror: false, zoom: 1, px: 0, py: 0 };
+const loadView = () => { try { return { ...VIEW0, ...JSON.parse(localStorage.getItem("ssohis_view") || "{}") }; } catch { return { ...VIEW0 }; } };
+const B = { view: loadView(), out: null, pipe: null, stream: null, bc: null, matchId: null, facing: "environment", muted: false, quality: "low", maxViewers: 25, rec: null, chunks: [], clip: null, wake: null };
+
+/* ---- camera placement: draws the camera onto a canvas (rotate, mirror, zoom, move, shape) and streams that ---- */
+const viewIsPlain = () => { const v = B.view; return v.orient === "auto" && !v.rot && !v.mirror && v.zoom === 1 && !v.px && !v.py && v.fit === "fill"; };
+function stopPipe() { if (B.pipe) { clearInterval(B.pipe.t); B.pipe.v.srcObject = null; B.pipe = null; } }
+function rebuildOut() {
+  stopPipe();
+  try { localStorage.setItem("ssohis_view", JSON.stringify(B.view)); } catch {}
+  if (!B.stream) { B.out = null; return; }
+  if (viewIsPlain()) B.out = B.stream;
+  else {
+    const q = QUALITY[$("#stQuality")?.value || B.quality] || QUALITY.low;
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = B.stream; v.play().catch(() => {});
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    let W = 0, H = 0;
+    const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+    const draw = () => {
+      const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+      const o = B.view, swap = o.rot % 180 !== 0, sw = swap ? vh : vw, sh = swap ? vw : vh;
+      let nw, nh;
+      if (o.orient === "landscape") { nw = q.width; nh = q.height; }
+      else if (o.orient === "portrait") { nw = q.height; nh = q.width; }
+      else { const k = Math.min(1, q.width / Math.max(sw, sh)); nw = sw * k; nh = sh * k; }
+      nw = even(nw); nh = even(nh);
+      if (nw !== W || nh !== H) { W = c.width = nw; H = c.height = nh; }
+      const base = o.fit === "fit" ? Math.min(W / sw, H / sh) : Math.max(W / sw, H / sh), k = base * o.zoom;
+      const ox = Math.max(0, (sw * k - W) / 2) * o.px, oy = Math.max(0, (sh * k - H) / 2) * o.py;
+      x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+      x.save(); x.translate(W / 2 - ox, H / 2 - oy);
+      if (o.mirror) x.scale(-1, 1);
+      x.rotate(o.rot * Math.PI / 180); x.scale(k, k);
+      x.drawImage(v, -vw / 2, -vh / 2, vw, vh); x.restore();
+    };
+    draw();
+    const t = setInterval(draw, 1000 / 30);
+    const cs = c.captureStream(30);
+    B.stream.getAudioTracks().forEach((a) => cs.addTrack(a));
+    B.pipe = { t, v, c }; B.out = cs;
+  }
+  const pv = $("#stPreview"); if (pv && pv.srcObject !== B.out) pv.srcObject = B.out;
+  B.bc?.replaceStream(B.out);
+}
+function paintView() {
+  const v = B.view;
+  if ($("#vwOrient")) { $("#vwOrient").value = v.orient; $("#vwFit").value = v.fit; $("#vwZoom").value = v.zoom; $("#vwPx").value = v.px; $("#vwPy").value = v.py; $("#vwZoomV").textContent = (+v.zoom).toFixed(1).replace(/\.0$/, "") + "×"; $("#vwMir").classList.toggle("btn-dark", v.mirror); $("#vwMir").classList.toggle("btn-light", !v.mirror); }
+}
 
 function paintStudio() {
   const live = !!B.bc;
   const ov = $("#stOverlay"), pv = $("#stPreview");
-  if (pv && B.stream && pv.srcObject !== B.stream) pv.srcObject = B.stream;
-  if (pv) pv.classList.toggle("mirror", B.facing === "user");
+  if (pv && B.out && pv.srcObject !== B.out) pv.srcObject = B.out;
+  if (pv) pv.classList.remove("mirror");
   if (ov) ov.hidden = !!B.stream;
   if ($("#stBadge")) $("#stBadge").innerHTML = live ? `<span class="live-dot">ON AIR</span>` : "";
   if ($("#stLive")) { $("#stLive").textContent = live ? "⏹ End stream" : "🔴 Go live"; $("#stLive").className = "btn " + (live ? "btn-dark" : "btn-hot"); }
@@ -2131,7 +2215,7 @@ async function startCamera() {
     s.getAudioTracks().forEach((t) => (t.enabled = !B.muted));
     const old = B.stream;
     B.stream = s;
-    if (B.bc) await B.bc.replaceStream(s);
+    rebuildOut();
     old?.getTracks().forEach((t) => t.stop());
     await listDevices();
     paintStudio();
@@ -2146,7 +2230,7 @@ async function goLive() {
   B.matchId = mid;
   B.quality = $("#stQuality").value;
   try {
-    B.bc = await startBroadcast({ matchId: mid, stream: B.stream, quality: B.quality, onViewers: paintViewers });
+    B.bc = await startBroadcast({ matchId: mid, stream: B.out || B.stream, quality: B.quality, onViewers: paintViewers });
     try { B.wake = await navigator.wakeLock?.request("screen"); } catch {}
     toast("🔴 You're live!");
   } catch (err) { toast("Could not go live: " + err.message, true); B.bc = null; }
@@ -2171,7 +2255,7 @@ function toggleRecord() {
   if (!window.MediaRecorder) return toast("Recording isn't supported in this browser.", true);
   const mime = pickMime();
   B.chunks = [];
-  B.rec = new MediaRecorder(B.stream, mime ? { mimeType: mime, videoBitsPerSecond: 2_500_000 } : undefined);
+  B.rec = new MediaRecorder(B.out || B.stream, mime ? { mimeType: mime, videoBitsPerSecond: 2_500_000 } : undefined);
   const started = Date.now();
   const tick = setInterval(() => { const s = Math.round((Date.now() - started) / 1000); $("#recInfo") && ($("#recInfo").innerHTML = `<span class="rec">● REC ${s}s</span>`); }, 500);
   B.rec.ondataavailable = (e) => e.data.size && B.chunks.push(e.data);
@@ -2207,7 +2291,17 @@ function wireStudio() {
   $("#stFlip").onclick = () => { B.facing = B.facing === "environment" ? "user" : "environment"; $("#stVideoDev").value = ""; startCamera(); };
   $("#stMute").onclick = () => { B.muted = !B.muted; B.stream?.getAudioTracks().forEach((t) => (t.enabled = !B.muted)); paintStudio(); };
   $("#stLive").onclick = () => (B.bc ? confirm("End the live stream?") && endLive() : goLive());
-  $("#stQuality").onchange = (e) => { B.quality = e.target.value; B.bc?.setQuality(B.quality); };
+  $("#stQuality").onchange = (e) => { B.quality = e.target.value; B.bc?.setQuality(B.quality); rebuildOut(); };
+  const vset = (patch) => { Object.assign(B.view, patch); paintView(); rebuildOut(); };
+  $("#vwOrient").onchange = (e) => vset({ orient: e.target.value });
+  $("#vwFit").onchange = (e) => vset({ fit: e.target.value });
+  $("#vwRot").onclick = () => vset({ rot: (B.view.rot + 90) % 360 });
+  $("#vwMir").onclick = () => vset({ mirror: !B.view.mirror });
+  $("#vwZoom").oninput = (e) => vset({ zoom: +e.target.value });
+  $("#vwPx").oninput = (e) => vset({ px: +e.target.value });
+  $("#vwPy").oninput = (e) => vset({ py: +e.target.value });
+  $("#vwReset").onclick = () => vset({ ...VIEW0 });
+  paintView();
   $("#stVideoDev").onchange = $("#stAudioDev").onchange = () => B.stream && startCamera();
   $("#stMatch").onchange = refresh;
   $("#recBtn").onclick = toggleRecord;
@@ -2230,4 +2324,4 @@ document.body.classList.add("admin-mode");
 enterAdmin();
   </script>
 </body>
-  </html>
+                                                        </html>
